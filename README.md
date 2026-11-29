@@ -379,27 +379,29 @@ politics keeps today's arrangement in 13% to 23% of worlds and gives up 7% to
 36% of a small gain; fiscal crises cost the most. Each part is also switched
 off on its own and run on its own.
 
-`validation/australia_politics.py` tests the layer on a case it wasn't built
-on: Australia's carbon price (July 2012 to July 2014), on Australia's six
-states with Australian data and rules. Its two predictions were committed
-(`bf8abe5`) before the first run. Both held: a price adopted from no national
-policy survives one election in 0.5% of worlds (it was repealed after the first
-election), and with politics the Commonwealth picks a national quantity
-standard in 78% of worlds and a price in none (Australia has had the Safeguard
-Mechanism since 2016). The first is weak evidence: a price needs voters to
-notice 85% to 100% of the compensation, so the layer predicts the repeal of any
-visible carbon price, which is wrong for British Columbia's (2008-2025) and
-Sweden's (since 1991).
+`validation/australia_politics.py` runs the layer on Australia's carbon price
+(July 2012 to July 2014): a price survives one election in 0.5% of worlds, and
+politics picks a national quantity standard in 78%. This is weak evidence. The
+two predictions were committed (`bf8abe5`) before the code ran, but the
+history was already known, and the second follows from the first: with prices
+off the menu the choices are identical. A price needs voters to notice 85% to
+100% of the compensation, so the layer predicts the repeal of nearly any
+visible price, which taken at face value is wrong for British Columbia's
+(2008-2025) and Sweden's (since 1991).
 
-Checked against 13 real carbon-price votes and elections (listed with sources
-in VERIFICATION.md), the layer gets direct votes on new prices right (3 of 3)
-and the one direct vote on repealing an existing price wrong (Washington kept
-its programme 62% to 38% in 2024). In the five elections where a major party
-pledged repeal, the price ended exactly when that party won. Prices end
-through parties, which the layer doesn't have, so it can say a price is
-unpopular but not when it ends: Canada's charge survived the 2019 and 2021
-elections. A party-competition model isn't built, because with 13 events it
-would be fitted to the cases rather than tested on them.
+`validation/carbon_price_survival.py` checks the repeal mechanism against every
+carbon price in the World Bank's dashboard (`data/carbon_prices/`, 103 rows). It
+fails: none of 34 national carbon taxes outside Canada has been abolished in
+497 combined years, against the layer's 0.5% chance of surviving one election.
+Eleven of the 13 abolished prices are Canadian, and five of the 13 were replaced by
+another price. Only three ended because a party pledging repeal won, too few to
+fit and test a party model. The comparison is loose (many taxes are small,
+upstream, or in places without competitive elections).
+
+Thirteen real carbon-price votes and elections are listed in VERIFICATION.md.
+They were chosen by hand, so they illustrate rather than test: prices that
+ended did so when a party pledging repeal won or the governing party gave up,
+and the layer has no parties.
 
 ### Other federations
 
@@ -507,6 +509,7 @@ tests/
   Distribution Database; FTA National Transit Database (public domain).
 - **Australia:** ABS 5512.0, 3101.0 and 5220.0 (CC BY 4.0); DCCEEW State and
   Territory Greenhouse Gas Inventories 2024.
+- **Carbon prices:** World Bank, Carbon Pricing Dashboard (instrument table, read 29 November 2026).
 - **Loss aversion:** Brown, A. L., Imai, T., Vieider, F. M. and Camerer, C. F.
   (2024), "Meta-analysis of Empirical Estimates of Loss Aversion", *Journal of
   Economic Literature* 62(2): 485-516.

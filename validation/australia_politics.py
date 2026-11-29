@@ -1,8 +1,8 @@
-"""Out-of-sample test of the political layer: Australia's carbon price, 2012-2014.
+"""The political layer run on another country: Australia's carbon price, 2012-2014.
 
 validation/political_realities.py was built after Canada repealed its consumer
 carbon charge (2025-2026), so its account of that repeal is an explanation, not
-a prediction. Australia is a case it has never seen. The carbon pricing
+a prediction. Australia is a second case of the same kind. The carbon pricing
 mechanism started on 1 July 2012 (Clean Energy Act 2011, passed by the
 Commonwealth Parliament alone) and was repealed from 1 July 2014, after the
 first election held under it (September 2013). Large emitters have since faced
@@ -30,7 +30,8 @@ and the political layer applied with Australia's own rules:
 - Rule levels: Canada's best level for each kind of rule (results/uncertainty_canada.json);
   Australia's own analysis also picks a price at 1.2.
 
-Predictions, fixed before the first run (see the commit that adds this file):
+Predictions, written before the first run but with the history already known, so
+this is a consistency check, not a forecast (see the commit that adds this file):
 
   P1  Adopted from no national policy, a carbon price (uniform or as a floor)
       is more likely than not to be repealed at the first election: its mean
@@ -39,7 +40,8 @@ Predictions, fixed before the first run (see the commit that adds this file):
       adopts with full politics is most often a quantity standard (uniform or
       floor), matching the Safeguard Mechanism, not a price.
 
-Either could fail: Australia's states differ from Canada's provinces in size,
+P2 turned out to carry no information beyond P1: with price rules removed from
+the menu the choices are identical. P1 could fail in principle: Australia's states differ from Canada's provinces in size,
 emissions and income, and the planner's choice (a price) is the contrast.
 
 A known limit, not tested here: if P1 holds wherever payments are visible, the

@@ -1,0 +1,95 @@
+{
+  "rows": 103,
+  "abolished": 13,
+  "endings": {
+    "replaced": [
+      "Alberta SGER",
+      "Alberta CCIR",
+      "New Brunswick carbon tax",
+      "Newfoundland and Labrador carbon tax",
+      "Prince Edward Island carbon tax"
+    ],
+    "court": [
+      "Baja California carbon tax"
+    ],
+    "new government that pledged repeal": [
+      "Alberta carbon tax",
+      "Ontario CaT",
+      "Australia CPM"
+    ],
+    "governing party withdrew it": [
+      "Canada federal fuel charge",
+      "BC carbon tax",
+      "Northwest Territories carbon tax",
+      "Saskatchewan OBPS"
+    ]
+  },
+  "groups": {
+    "all prices": {
+      "n": 103,
+      "ended_not_replaced": 8,
+      "years_in_force": 1004,
+      "survive_5y": 0.958,
+      "survive_10y": 0.91,
+      "started_5y_ago_or_more": 71,
+      "lasted_5y": 67,
+      "lasted_5y_ci": [
+        0.864,
+        0.978
+      ]
+    },
+    "carbon taxes": {
+      "n": 55,
+      "ended_not_replaced": 5,
+      "years_in_force": 577,
+      "survive_5y": 0.96,
+      "survive_10y": 0.894,
+      "started_5y_ago_or_more": 34,
+      "lasted_5y": 32,
+      "lasted_5y_ci": [
+        0.809,
+        0.984
+      ]
+    },
+    "carbon taxes outside Canada": {
+      "n": 48,
+      "ended_not_replaced": 1,
+      "years_in_force": 535,
+      "survive_5y": 0.979,
+      "survive_10y": 0.979,
+      "started_5y_ago_or_more": 30,
+      "lasted_5y": 29,
+      "lasted_5y_ci": [
+        0.833,
+        0.994
+      ]
+    },
+    "carbon taxes in Canada": {
+      "n": 7,
+      "ended_not_replaced": 4,
+      "years_in_force": 42,
+      "survive_5y": 0.857,
+      "survive_10y": 0.286,
+      "started_5y_ago_or_more": 4,
+      "lasted_5y": 3,
+      "lasted_5y_ci": [
+        0.301,
+        0.954
+      ]
+    },
+    "national carbon taxes outside Canada": {
+      "n": 34,
+      "ended_not_replaced": 0,
+      "years_in_force": 497,
+      "survive_5y": 1.0,
+      "survive_10y": 1.0,
+      "started_5y_ago_or_more": 28,
+      "lasted_5y": 28,
+      "lasted_5y_ci": [
+        0.879,
+        1.0
+      ]
+    }
+  },
+  "layer_survives_one_election": 0.005
+}
