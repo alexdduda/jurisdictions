@@ -43,9 +43,12 @@ criterion. The closest in spirit:
 
 ## What would make a fair comparison
 
-The two pieces of published evidence this project most needs, and does not
-have, are the ones flagged on the page as deciding verdicts: the marginal cost
-of public funds at each level of government (Dahlby and Ferede give provincial
-and federal estimates in different years; no matched pair; this project now
-computes one on a single basis for income tax), and transit network scale
-economies in Canada (US data are used in their place).
+Two numbers the page flags as deciding verdicts are the marginal cost of public
+funds at each level of government and transit network scale economies. For the
+first, Dahlby and Ferede (C.D. Howe Working Paper, March 2011, table 6) do give a
+same-year, same-method pair for 2006: federal 1.71 (corporate), 1.17 (personal) and
+1.11 (sales); provincial 1.45 to 3.85 (personal) and 1.00 to 1.21 (sales). An
+earlier version of this file wrongly said no matched pair existed. They conclude
+Ottawa raises money much more cheaply. This project's ratio of about 1 differs
+because it counts income that moves between provinces as no loss to Canada. For
+the second, only US data were found.

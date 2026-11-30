@@ -19,6 +19,7 @@ the data in `data/raw/` (see the main README for downloads).
 | `political_realities.py` | Starting from today's arrangement, with loss aversion, visible payments, attachment to the province, the constitution, repeal and fiscal crises, what would Ottawa do? |
 | `australia_politics.py` | What does the political layer say about Australia's 2012-2014 carbon price? (weak evidence: the history was known when the predictions were written) |
 | `carbon_price_survival.py` | Do real carbon prices end as often as the political layer says? (No: it fails) |
+| `range_sensitivity.py` | Do verdicts survive wider cost-of-funds ranges and measured commuting? |
 | `country_run.py` | Rebuilt from US or Australian data on their real states, do the verdicts match how those federations divide powers? |
 | `calibrate_mobility.py` | Which mobility settings reproduce each country's migration and income spread? |
 | `housing.py` | Do the verdicts survive a housing market? |

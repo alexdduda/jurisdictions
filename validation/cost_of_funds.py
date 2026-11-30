@@ -2,10 +2,9 @@
 
 The model's verdicts for schools and the environment turn on the ratio of the
 provincial to the federal excess cost of raising a dollar (marginal cost of
-public funds minus one). The published estimates (Dahlby and Ferede) are for
-different years and methods, and the provincial ones are from the province's
-own point of view, so the range they imply (0.24 to 1.51) straddles both flip
-points. This computes both levels for the same year (2025), the same tax
+public funds minus one). Published estimates either mix years and methods
+(0.24 to 1.51, straddling both flip points) or, where matched (Dahlby and Ferede
+2011, below), take the province's own point of view. This computes both levels for the same year (2025), the same tax
 (personal income tax) and the same formula.
 
 Same base, same formula. In each province, Ottawa and the province tax the
@@ -38,6 +37,31 @@ Inputs:
   * Elasticity e: 0.1 to 0.4 (assumption, see VERIFICATION.md).
   * Weights: provincial taxable income approximated by population times
     average market income, 2024 (tables 17-10-0009, 11-10-0190).
+
+Sales and corporate taxes (`all_taxes` in the output):
+  * A sales tax point and an income tax point reduce what an hour's work buys in
+    the same way, so both use the formula above with the wedge
+    1 - (1 - T) / (1 + c s): T the income tax rate, s the combined sales tax
+    rate, c the share of spending it covers (0.5 to 1, an assumption). Rates:
+    CRA GST/HST calculator, 1 April 2025.
+  * Corporate tax: same formula on the combined federal (15%) and provincial
+    general rate (TaxTips, 2025; one secondary source), elasticity 0.4 to 1.2.
+    0.8 is what reproduces Dahlby and Ferede's federal corporate MCF of 1.71 at
+    the 2006 combined rate of about 34% (the rate is from memory).
+  * Like for like compares each level raising the same tax. Own mix compares
+    each level raising a dollar with its own shares of the three taxes: federal
+    from the Fiscal Reference Tables (2024-25), provincial corporate share 15% to
+    25% (Ontario 20% in 2023-24, British Columbia 23% in 2024-25 and 18% in
+    2025-26, from their 2025 budgets; Quebec's and Alberta's were not found).
+
+Dahlby and Ferede (C.D. Howe Working Paper, March 2011, table 6) do estimate both
+levels for one year (2006) and one method: federal 1.71 corporate, 1.17 personal,
+1.11 sales; provincial personal 1.45 (Alberta) to 3.85 (Quebec), sales 1.00 to
+1.21. Their provincial figures treat income that moves to another province as
+lost, and leave out what a provincial rate costs Ottawa; they read the result as
+Ottawa raising money much more cheaply. The equal-cost result here rests on
+counting moved income as no loss to Canada. Their data also give a provincial
+view in which it isn't.
 
     python3 validation/cost_of_funds.py      # writes validation/cost_of_funds.json
 """
@@ -117,6 +141,47 @@ def weights():
     return {p: v / total for p, v in w.items()}
 
 
+SALES = {"Newfoundland and Labrador": .15, "Prince Edward Island": .15, "Nova Scotia": .14, "New Brunswick": .15,
+         "Quebec": .14975, "Ontario": .13, "Manitoba": .12, "Saskatchewan": .11, "Alberta": .05, "British Columbia": .12}
+CORPORATE = {"Newfoundland and Labrador": .15, "Prince Edward Island": .15, "Nova Scotia": .14, "New Brunswick": .14,
+             "Quebec": .115, "Ontario": .115, "Manitoba": .12, "Saskatchewan": .12, "Alberta": .08, "British Columbia": .12}
+FEDERAL_CORPORATE = 0.15
+FEDERAL_REVENUE = {"personal": 234_319, "corporate": 96_954, "gst": 52_503}  # $ million, 2024-25
+SALES_COVERAGE, CORPORATE_ELASTICITY, PROVINCIAL_CORPORATE_SHARE = (0.5, 1.0), (0.4, 0.8, 1.2), (0.15, 0.20, 0.25)
+
+
+def federal_mcf(e, combined, fw):
+    return sum(fw.values()) / sum(fw[p] * (1 - e * combined[p] / (1 - combined[p])) for p in ca.PROVINCES)
+
+
+def all_taxes(w) -> dict:
+    """Provincial/federal excess-cost ratios with sales and corporate taxes: same tax at each level, and each level's mix."""
+    fw = {p: w[p] * (1 - QUEBEC_ABATEMENT if p == "Quebec" else 1) for p in ca.PROVINCES}
+    fed_share = FEDERAL_REVENUE["corporate"] / sum(FEDERAL_REVENUE.values())
+    same, corp, mix = [], [], []
+    tc = {p: FEDERAL_CORPORATE + CORPORATE[p] for p in ca.PROVINCES}
+    for e in ELASTICITY:
+        for y in INCOMES:
+            for c in SALES_COVERAGE:
+                t = {p: 1 - (1 - sum(rates(p, y))) / (1 + c * SALES[p]) for p in ca.PROVINCES}
+                f, pr = federal_mcf(e, t, fw) - 1, {p: mcf(e, t[p]) - 1 for p in ca.PROVINCES}
+                same.append({p: pr[p] / f for p in pr})
+                for ec in CORPORATE_ELASTICITY:
+                    fc, pc = federal_mcf(ec, tc, w) - 1, {p: mcf(ec, tc[p]) - 1 for p in ca.PROVINCES}
+                    corp.append({p: pc[p] / fc for p in pc})
+                    for k in PROVINCIAL_CORPORATE_SHARE:
+                        mix.append({p: ((1 - k) * pr[p] + k * pc[p]) / ((1 - fed_share) * f + fed_share * fc) for p in pr})
+
+    def summary(rows):
+        flat, canada = [v for r in rows for v in r.values()], [sum(w[p] * r[p] for p in r) for r in rows]
+        return {"min": round(min(flat), 3), "max": round(max(flat), 3), "weighted_min": round(min(canada), 3),
+                "weighted_max": round(max(canada), 3)}
+
+    return {"personal_or_sales_like_for_like": summary(same), "corporate_like_for_like": summary(corp),
+            "like_for_like": summary(same + corp), "own_mix": summary(mix),
+            "federal_corporate_share": round(fed_share, 3)}
+
+
 def main() -> dict:
     w = weights()
     out = {"incomes": INCOMES, "elasticities": ELASTICITY, "combined_rates": {}, "by_elasticity": {}}
@@ -155,6 +220,8 @@ def main() -> dict:
         "max": round(max(own_excess) / min(out["by_elasticity"]["0.25"][str(y)]["federal_mcf"] - 1 for y in INCOMES), 3),
     }
     out["weights"] = {p: round(v, 4) for p, v in w.items()}
+    out["all_taxes"] = all_taxes(w)
+    print(json.dumps(out["all_taxes"], indent=1))
     (ROOT / "validation" / "cost_of_funds.json").write_text(json.dumps(out, indent=2))
     print(json.dumps({k: out[k] for k in ("social_ratio", "own_view_ratio_at_e_0.25")}, indent=1))
     for y in INCOMES:

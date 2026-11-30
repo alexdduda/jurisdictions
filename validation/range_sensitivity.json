@@ -1,0 +1,406 @@
+{
+  "baseline": {
+    "schools": {
+      "robust": "equalized both ways 100%",
+      "mode": "equalized_both",
+      "gain_captured": 0.122,
+      "win_share": {
+        "central": 0.35,
+        "floor": 0.075,
+        "matched": 0.055,
+        "equalized": 0.015,
+        "foundation": 0.15,
+        "equalized_both": 0.355
+      },
+      "best_per_mode": {
+        "local": 0.0,
+        "central": -1.483,
+        "floor": 0.0,
+        "ceiling": 0.0,
+        "matched": 0.037,
+        "equalized": 0.091,
+        "equalized_both": 0.122,
+        "foundation": -0.016,
+        "legislature": -252.198
+      }
+    },
+    "environment": {
+      "robust": "matched 20%",
+      "mode": "matched",
+      "gain_captured": 0.393,
+      "win_share": {
+        "central": 0.545,
+        "floor": 0.195,
+        "matched": 0.19,
+        "equalized": 0.005,
+        "foundation": 0.01,
+        "equalized_both": 0.055
+      },
+      "best_per_mode": {
+        "local": 0.0,
+        "central": -0.277,
+        "floor": 0.139,
+        "ceiling": 0.0,
+        "matched": 0.393,
+        "equalized": 0.088,
+        "equalized_both": 0.1,
+        "foundation": 0.154,
+        "legislature": -137.62
+      }
+    },
+    "transit": {
+      "robust": "equalized both ways 100%",
+      "mode": "equalized_both",
+      "gain_captured": 0.042,
+      "win_share": {
+        "local": 0.005,
+        "central": 0.085,
+        "floor": 0.125,
+        "ceiling": 0.065,
+        "matched": 0.06,
+        "equalized": 0.035,
+        "city": 0.175,
+        "foundation": 0.265,
+        "equalized_both": 0.185
+      },
+      "best_per_mode": {
+        "local": 0.0,
+        "central": -8.3,
+        "floor": 0.024,
+        "ceiling": 0.004,
+        "matched": -0.43,
+        "equalized": 0.029,
+        "equalized_both": 0.042,
+        "foundation": -0.026,
+        "legislature": -446.818,
+        "city": -2.55
+      }
+    },
+    "health": {
+      "robust": "matched 10%",
+      "mode": "matched",
+      "gain_captured": 0.033,
+      "win_share": {
+        "local": 0.005,
+        "central": 0.595,
+        "floor": 0.23,
+        "ceiling": 0.005,
+        "matched": 0.075,
+        "equalized": 0.01,
+        "equalized_both": 0.08
+      },
+      "best_per_mode": {
+        "local": 0.0,
+        "central": -0.757,
+        "floor": 0.0,
+        "ceiling": 0.0,
+        "matched": 0.033,
+        "equalized": 0.003,
+        "equalized_both": 0.004,
+        "foundation": -0.01,
+        "legislature": -212.994
+      }
+    },
+    "redistribution": {
+      "robust": "central 0.25",
+      "mode": "central",
+      "gain_captured": 0.869,
+      "win_share": {
+        "central": 0.98,
+        "floor": 0.02
+      },
+      "best_per_mode": {
+        "local": 0.0,
+        "central": 0.869,
+        "floor": 0.543,
+        "ceiling": 0.284
+      }
+    },
+    "climate": {
+      "robust": "price 1.2",
+      "mode": "price",
+      "gain_captured": 0.991,
+      "win_share": {
+        "floor": 0.005,
+        "price": 0.995
+      },
+      "best_per_mode": {
+        "local": 0.0,
+        "central": 0.437,
+        "floor": 0.486,
+        "price": 0.991,
+        "price_floor": 0.991
+      }
+    }
+  },
+  "variants": {
+    "baseline_check": {
+      "transit": {
+        "robust": "equalized both ways 100%",
+        "mode": "equalized_both",
+        "gain_captured": 0.042,
+        "win_share": {
+          "local": 0.005,
+          "central": 0.085,
+          "floor": 0.125,
+          "ceiling": 0.065,
+          "matched": 0.06,
+          "equalized": 0.035,
+          "city": 0.175,
+          "foundation": 0.265,
+          "equalized_both": 0.185
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -8.3,
+          "floor": 0.024,
+          "ceiling": 0.004,
+          "matched": -0.43,
+          "equalized": 0.029,
+          "equalized_both": 0.042,
+          "foundation": -0.026,
+          "legislature": -446.818,
+          "city": -2.55
+        }
+      }
+    },
+    "like_for_like": {
+      "ratio_range": [
+        0.554,
+        1.458
+      ],
+      "schools": {
+        "robust": "equalized both ways 100%",
+        "mode": "equalized_both",
+        "gain_captured": 0.123,
+        "win_share": {
+          "central": 0.31,
+          "floor": 0.07,
+          "matched": 0.06,
+          "equalized": 0.015,
+          "foundation": 0.12,
+          "equalized_both": 0.425
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -2.067,
+          "floor": 0.0,
+          "ceiling": 0.0,
+          "matched": -0.045,
+          "equalized": 0.085,
+          "equalized_both": 0.123,
+          "foundation": -0.099,
+          "legislature": -251.025
+        }
+      },
+      "environment": {
+        "robust": "matched 20%",
+        "mode": "matched",
+        "gain_captured": 0.323,
+        "win_share": {
+          "central": 0.475,
+          "floor": 0.26,
+          "matched": 0.16,
+          "equalized": 0.005,
+          "foundation": 0.01,
+          "equalized_both": 0.09
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -0.637,
+          "floor": 0.121,
+          "ceiling": 0.0,
+          "matched": 0.323,
+          "equalized": 0.093,
+          "equalized_both": 0.106,
+          "foundation": -0.028,
+          "legislature": -141.903
+        }
+      },
+      "transit": {
+        "robust": "equalized both ways 100%",
+        "mode": "equalized_both",
+        "gain_captured": 0.038,
+        "win_share": {
+          "central": 0.08,
+          "floor": 0.145,
+          "ceiling": 0.075,
+          "matched": 0.06,
+          "equalized": 0.04,
+          "city": 0.16,
+          "foundation": 0.23,
+          "equalized_both": 0.21
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -8.868,
+          "floor": 0.02,
+          "ceiling": 0.005,
+          "matched": -0.63,
+          "equalized": 0.024,
+          "equalized_both": 0.038,
+          "foundation": -0.147,
+          "legislature": -401.53,
+          "city": -2.543
+        }
+      },
+      "health": {
+        "robust": "equalized both ways 100%",
+        "mode": "equalized_both",
+        "gain_captured": 0.004,
+        "win_share": {
+          "local": 0.01,
+          "central": 0.505,
+          "floor": 0.27,
+          "matched": 0.04,
+          "equalized": 0.025,
+          "equalized_both": 0.15
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -1.308,
+          "floor": 0.0,
+          "ceiling": 0.0,
+          "matched": -0.037,
+          "equalized": 0.003,
+          "equalized_both": 0.004,
+          "foundation": -0.075,
+          "legislature": -223.191
+        }
+      }
+    },
+    "own_mix": {
+      "ratio_range": [
+        0.525,
+        1.57
+      ],
+      "schools": {
+        "robust": "equalized both ways 100%",
+        "mode": "equalized_both",
+        "gain_captured": 0.106,
+        "win_share": {
+          "central": 0.32,
+          "floor": 0.06,
+          "matched": 0.06,
+          "equalized": 0.005,
+          "foundation": 0.135,
+          "equalized_both": 0.42
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -1.703,
+          "floor": 0.0,
+          "ceiling": 0.0,
+          "matched": -0.038,
+          "equalized": 0.073,
+          "equalized_both": 0.106,
+          "foundation": -0.063,
+          "legislature": -215.872
+        }
+      },
+      "environment": {
+        "robust": "matched 20%",
+        "mode": "matched",
+        "gain_captured": 0.29,
+        "win_share": {
+          "central": 0.495,
+          "floor": 0.255,
+          "matched": 0.14,
+          "equalized": 0.005,
+          "foundation": 0.005,
+          "equalized_both": 0.1
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -0.532,
+          "floor": 0.091,
+          "ceiling": 0.0,
+          "matched": 0.29,
+          "equalized": 0.084,
+          "equalized_both": 0.096,
+          "foundation": 0.015,
+          "legislature": -128.814
+        }
+      },
+      "transit": {
+        "robust": "equalized both ways 100%",
+        "mode": "equalized_both",
+        "gain_captured": 0.031,
+        "win_share": {
+          "central": 0.085,
+          "floor": 0.145,
+          "ceiling": 0.075,
+          "matched": 0.045,
+          "equalized": 0.025,
+          "city": 0.155,
+          "foundation": 0.26,
+          "equalized_both": 0.21
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -6.895,
+          "floor": 0.016,
+          "ceiling": 0.004,
+          "matched": -0.499,
+          "equalized": 0.018,
+          "equalized_both": 0.031,
+          "foundation": -0.083,
+          "legislature": -319.18,
+          "city": -2.01
+        }
+      },
+      "health": {
+        "robust": "equalized both ways 100%",
+        "mode": "equalized_both",
+        "gain_captured": 0.004,
+        "win_share": {
+          "local": 0.01,
+          "central": 0.515,
+          "floor": 0.285,
+          "matched": 0.035,
+          "equalized": 0.02,
+          "equalized_both": 0.135
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -1.073,
+          "floor": 0.0,
+          "ceiling": 0.0,
+          "matched": -0.031,
+          "equalized": 0.003,
+          "equalized_both": 0.004,
+          "foundation": -0.04,
+          "legislature": -194.368
+        }
+      }
+    },
+    "commuting": {
+      "transit": {
+        "robust": "equalized both ways 100%",
+        "mode": "equalized_both",
+        "gain_captured": 0.035,
+        "win_share": {
+          "central": 0.07,
+          "floor": 0.025,
+          "ceiling": 0.17,
+          "equalized": 0.03,
+          "city": 0.185,
+          "foundation": 0.295,
+          "equalized_both": 0.225
+        },
+        "best_per_mode": {
+          "local": 0.0,
+          "central": -10.238,
+          "floor": 0.0,
+          "ceiling": 0.012,
+          "matched": -0.995,
+          "equalized": 0.018,
+          "equalized_both": 0.035,
+          "foundation": -0.057,
+          "legislature": -508.322,
+          "city": -2.831
+        }
+      }
+    }
+  }
+}

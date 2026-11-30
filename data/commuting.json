@@ -1,0 +1,115 @@
+{
+  "source": "Statistics Canada 98-10-0459-01 (2021 Census)",
+  "unmatched_workers": 0,
+  "workplaces_without_province": [],
+  "workers": 10638080,
+  "to_another_province": {
+    "NL": {
+      "workers": 139650,
+      "cross": 845,
+      "share": 0.0061
+    },
+    "PE": {
+      "workers": 49740,
+      "cross": 905,
+      "share": 0.0182
+    },
+    "NS": {
+      "workers": 275530,
+      "cross": 2630,
+      "share": 0.0095
+    },
+    "NB": {
+      "workers": 237410,
+      "cross": 1395,
+      "share": 0.0059
+    },
+    "QC": {
+      "workers": 2695915,
+      "cross": 30970,
+      "share": 0.0115
+    },
+    "ON": {
+      "workers": 3739325,
+      "cross": 11235,
+      "share": 0.003
+    },
+    "MB": {
+      "workers": 432925,
+      "cross": 1740,
+      "share": 0.004
+    },
+    "SK": {
+      "workers": 342075,
+      "cross": 6535,
+      "share": 0.0191
+    },
+    "AB": {
+      "workers": 1244060,
+      "cross": 8140,
+      "share": 0.0065
+    },
+    "BC": {
+      "workers": 1481450,
+      "cross": 5110,
+      "share": 0.0034
+    }
+  },
+  "work_side": {
+    "NL": 0.0037,
+    "PE": 0.0008,
+    "NS": 0.0066,
+    "NB": 0.0098,
+    "QC": 0.0035,
+    "ON": 0.0086,
+    "MB": 0.0036,
+    "SK": 0.0109,
+    "AB": 0.0088,
+    "BC": 0.004
+  },
+  "largest_flows": [
+    [
+      "Gatineau",
+      "Ottawa (CV), Ont.",
+      20945
+    ],
+    [
+      "Ottawa",
+      "Gatineau (V), Que.",
+      4840
+    ],
+    [
+      "Lloydminster (Part)",
+      "Lloydminster (Part) (CY), Alta.",
+      2410
+    ],
+    [
+      "Lloydminster (Part)",
+      "Lloydminster (Part) (CY), Sask.",
+      1325
+    ],
+    [
+      "Cantley",
+      "Ottawa (CV), Ont.",
+      710
+    ],
+    [
+      "Chelsea",
+      "Ottawa (CV), Ont.",
+      675
+    ],
+    [
+      "Val-des-Monts",
+      "Ottawa (CV), Ont.",
+      665
+    ],
+    [
+      "Cape Breton",
+      "Saint John (C), N.B.",
+      490
+    ]
+  ],
+  "canada_share": 0.0065,
+  "ontario_quebec_part_of_cross": 0.546,
+  "canada_share_without_ontario_quebec": 0.003
+}

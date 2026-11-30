@@ -169,8 +169,8 @@ def canada_ranges(targets: dict | None = None, capacity: dict | None = None,
     # (World.urban_share). How much more city residents want transit, and how much of
     # it commuters carry between city and suburbs, have no clean Canadian measure:
     # wide ranges here, and threshold maps on both. Transit spillover between
-    # provinces is assumed small (commuting rarely crosses provincial lines; not
-    # measured here).
+    # provinces is small: 0.65% of workers with a usual workplace work in another
+    # province (data/commuting.json); 0 to 10% is kept as a loose bound.
     domains["transit"]["urban_premium"] = (0.10, 0.50)
     # "City" is the whole metropolitan region. Statistics Canada adds a municipality to
     # a census metropolitan area when at least 50% of its workers commute to the core

@@ -61,6 +61,8 @@ only secondary sources could be reached, that is stated. Checked October 2026.
 | Meltzer and Richard (1981), *JPE* 89: 914-927; empirical support mixed | CMU repository; Dao (2001) |
 | Layard, Mayraz and Nickell (2008): elasticity of marginal utility of income 1.26 (1.19-1.34) | LSE Research Online (abstract); journal record, *J. Public Econ.* 92(8-9) |
 | Dahlby and Ferede: federal PIT MCF 2.86, CIT 2.02 (2021); provincial PIT 1.44 to 3.81 (2006) | Fraser Institute study page (read in a browser); MacEwan University repository abstract of the 2012 *ITPF* article |
+| Dahlby and Ferede (C.D. Howe Working Paper, March 2011), table 6: 2006 MCF federal 1.71 CIT, 1.17 PIT, 1.11 sales; provincial PIT 1.45 (Alberta) to 3.85 (Quebec), sales 1.00 to 1.21. Long-run base falls 15.50%, 3.65% and 1.82% per point of CIT, PIT and sales tax | Read in the paper's own text (cdhowe.org PDF). A single primary source |
+| Combined sales tax by province from 1 April 2025; general corporate rates 2025; federal PIT, CIT and GST revenue 2024-25; Ontario and BC tax revenue | Pages read by a fetch agent: CRA GST/HST calculator; TaxTips (secondary, single source); Finance Canada Fiscal Reference Tables 2025 parts 1 and 2; Ontario Budget 2025 table 3.5. BC Budget 2025 PDF read directly |
 | French as first official language spoken, 2021: Quebec 82.2%, Canada 21.4%, New Brunswick 30.0%, Ontario 3.4%; English 13.0% in Quebec | Statistics Canada, The Daily, August 17, 2022 (read verbatim). New Brunswick also from the Government of New Brunswick; Ontario's broader definition gives 4.6% (Ontario government profile), consistent. A CBC figure of "more than 90%" for Quebec does not match this measure and was not used |
 | 2016 Census population of all 35 CMAs and of each province (`data/cities/cma_2016.csv`) | Statistics Canada, The Daily, 8 February 2017, Tables 2 and 3 (98-402-X2016001), read directly. The 35 CMAs sum to 24,942,989 (71.0% of 35,151,728); a Durham Region report on the same release gives 24,945,123 (71%), a 0.01% gap consistent with the revised counts footnoted for Québec and Brantford |
 | Ottawa-Gatineau 2016 split: Ontario part 991,726, Quebec part 332,057 | City of Ottawa, 2016 Census population and dwelling counts (read directly); the parts sum to Statistics Canada's 1,323,783. Quebec part also matches a second, secondary source |
@@ -123,6 +125,8 @@ only secondary sources could be reached, that is stated. Checked October 2026.
 | Model results on this page (verdicts, win shares, losers, political layer, other countries) | `results/uncertainty_canada.json`, `validation/*.json`; rerun with the commands in README.md. Simulation outputs, not facts: they are only as good as the inputs listed here |
 | Australia run (weak evidence: predictions written in `bf8abe5` before the run but with the history known; the second is implied by the first): a price survives one election in 0.5% of worlds; with politics a national quantity standard is chosen in 78%, a price in none; a planner picks a price in 76% | `validation/australia_politics.json` |
 | Political layer: a planner adopts a carbon price in 88% of worlds; with politics today's arrangement stays in all; without visible payments a price floor passes in 77% | `validation/political_realities.json` (40 worlds x 3 seeds per area) |
+| Workers with a usual workplace who work in another province, 2021: 0.65% (69,505 of 10.6 million); 0.30% without Ontario-Quebec flows; highest Saskatchewan 1.9%, Prince Edward Island 1.8% | `data/scripts/interprovincial_commuting.py`, table 98-10-0459-01. Taken in May 2021, in the pandemic; the 2016 table was behind a security check and not fetched |
+| Provincial/federal cost of raising a dollar with sales and corporate taxes: 1.00 to 1.04 (same tax), 0.70 to 1.13 (own mix) | `validation/cost_of_funds.py`. Assumptions: corporate elasticity 0.4 to 1.2, 50% to 100% of spending taxed, provincial corporate share 15% to 25%. Quebec's and Alberta's shares were not found |
 | Attachment to the province (CES 1997-2011): net share siding with the province on power, fair treatment and which government looks after you; Quebec 0.31, Newfoundland and Labrador 0.34, Saskatchewan 0.29, Alberta 0.28, Ontario -0.04. In 2004, 39% blamed the provincial government for longer health waits, 30% the federal government, 30% both | `data/scripts/regional_attachment.py` |
 
 ## Not verified
@@ -142,10 +146,6 @@ only secondary sources could be reached, that is stated. Checked October 2026.
   and from Daily Hive. They also come from a different survey than the census,
   so they are not a like-for-like update.
 
-- Commuting between provinces is close to zero outside Ottawa-Gatineau
-  (claimed by the automated review; the census commuting-flow tables were not
-  downloaded). The model only assumes interprovincial transit spillover is
-  small (0 to 10%).
 - Research claiming transit economies of scale run out at metropolitan size
   (cited by the automated review). Not used as evidence. The model's range
   (-10% to +5%) now comes from US National Transit Database bus agencies

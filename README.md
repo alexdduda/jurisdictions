@@ -197,7 +197,7 @@ measurements wherever Canadian evidence exists:
 | disagreement within vs. between provinces | 2019 Canadian Election Study, 37,000 respondents (`data/scripts/ces_disagreement.py`) |
 | income inequality | 11-10-0134 market-income Gini |
 | mobility | 17-10-0022 interprovincial migration, 0.75% a year, used as an upper bound |
-| cost of raising money, national vs. provincial | Computed on one basis from 2025 income tax rates (`validation/cost_of_funds.py`): provincial/federal ratio 0.68 to 1.36 by province, 1.01 to 1.02 for Canada; federal level from Dahlby and Ferede |
+| cost of raising money, national vs. provincial | Computed on one basis from 2025 income tax rates (`validation/cost_of_funds.py`): provincial/federal ratio 0.68 to 1.36 by province, 1.01 to 1.02 for Canada; assumes income moving between provinces is no loss to Canada (see "Wider cost ranges and commuting"); federal level from Dahlby and Ferede |
 
 Transit scale savings and the environmental spillover are now measured
 (below, "Measured inputs that replaced guesses"); other spillovers and crowding
@@ -437,6 +437,25 @@ income spread, against about 60% for Canada.
   environment, health, redistribution and climate keep their rule and schools and transit swap between near-ties, but almost no sampled world matches Canada's
   income spread, so housing stays off by default.
 
+### Wider cost ranges and commuting
+
+`validation/cost_of_funds.py` adds sales and corporate taxes. If both levels
+raise the same tax, the provincial/federal cost ratio is 1.00 to 1.04 for
+Canada and 0.55 to 1.46 by province; if each uses its own mix of taxes, 0.70 to
+1.13 and 0.53 to 1.57 (provincial corporate shares from Ontario and British
+Columbia only). Dahlby and Ferede (C.D. Howe, 2011) estimate both levels for 2006 by
+one method and find Ottawa far cheaper on income taxes, counting income that
+moves to another province as lost; under that reading schools and the
+environment would both tip to national provision.
+
+`data/scripts/interprovincial_commuting.py` measures commuting between
+provinces: 0.65% of workers with a usual workplace (2021 Census).
+`validation/range_sensitivity.py` reruns the public-good areas with each change:
+schools, the environment and transit keep their rule, with less gain for the
+environment (29% to 32% against 39%); health moves between rules that keep almost
+nothing. The defaults are unchanged. Page cards also show the best rule
+Ottawa can adopt alone.
+
 ### Accuracy checks
 
 - `validation/seed_stability.py`: re-scores 30 worlds per area with 12 fresh
@@ -493,7 +512,9 @@ tests/
   Dataverse, [doi:10.7910/DVN/DUS88V](https://doi.org/10.7910/DVN/DUS88V),
   licensed CC BY-NC 4.0. Only derived provincial aggregates are committed
   (`data/ces_disagreement.json`); the survey file is not.
-- **Marginal cost of public funds:** Dahlby, B. and Ferede, E. (2012), "The
+- **Commuting:** Statistics Canada 98-10-0459-01 (2021 Census), Open Licence.
+- **Marginal cost of public funds:** Dahlby, B. and Ferede, E. (2011), C.D. Howe
+  Institute Working Paper (March 2011); (2012), "The
   Effects of Tax Rate Changes on Tax Bases and the Marginal Cost of Public
   Funds for Canadian Provincial Governments", *International Tax and Public
   Finance* 19(6): 844-883; Dahlby, B. and Ferede, E. (2022), "What Are the

@@ -202,7 +202,8 @@ ol.findings li::marker { color: var(--accent); font-family: var(--font-display);
       <li><strong>For climate, the instrument matters more than the level.</strong> A carbon price keeps 99% of the attainable gain; one national quantity standard keeps 44%, and a quantity floor provinces may exceed 49%. A national price floor that provinces may exceed, the 2018 design, does as well as a uniform price.</li>
       <li><strong>A carbon price is also the rule the political layer rejects, and the layer is too harsh.</strong> Households see a charge about 19 times the real gain and, surveys found, little of the rebate. Starting from today's arrangement on the ten real provinces, with loss aversion, repeal at elections and the other political parts added, Ottawa keeps today's industrial floor in every sampled world. The visible charge alone does it: take it away and a price floor passes in 77% of worlds. That explains why Canada's consumer charge was unpopular, not when it ended: it survived the 2019 and 2021 elections before the governing party set it to zero in 2025. As a general account the layer fails: in the World Bank's list of 103 carbon prices, none of the 34 national carbon taxes outside Canada has been abolished in 497 combined years, while the layer would end nearly all of them at the first election. Run on Australia's 2012-2014 price the layer also says repeal, but that is one mechanism applied again to a known outcome, not a forecast.</li>
       <li><strong>Redistribution belongs at the national level</strong> in 98% of sampled worlds, even with nobody moving, and for any weight on inequality up to 1.5 (estimates center on 1.26). It is already national, and politics keeps it there in 92% of worlds.</li>
-      <li><strong>Neither Ottawa nor the provinces raise a dollar more cheaply,</strong> and that one number decides schools and the environment. On one basis (2025 income tax, income moving between provinces counted as no loss to Canada) the provincial cost is 1.01 to 1.02 times the federal for Canada as a whole, 0.68 to 1.36 province by province. That leaves the environment a near-tie: a national standard wins 55% of sampled worlds, but a 20% federal matching grant loses least across them and keeps 39% of the gain.</li>
+      <li><strong>Whether Ottawa raises a dollar more cheaply depends on how you count income that moves between provinces,</strong> and that one number decides schools and the environment. If moved income is no loss to Canada, a province's cost is 1.00 to 1.04 times Ottawa's when both raise the same tax (personal, sales or corporate), and 0.70 to 1.13 times if each uses its own mix of taxes. If it is a loss, as in Dahlby and Ferede's estimates for 2006, Ottawa is far cheaper on income taxes and the environment and schools both tip to national provision. The verdicts here assume the first. The environment is then a near-tie: a national standard wins 55% of sampled worlds, but a 20% federal matching grant loses least across them and keeps 39% of the gain (29% to 32% with the wider cost ranges).</li>
+      <li><strong>Limiting Ottawa to what it can do alone costs almost nothing.</strong> For the environment, health and redistribution the best rule is already one Ottawa can adopt alone. For climate a price floor does as well as a uniform price. For schools one-way equalization keeps 9% of the gain instead of 12%, and for transit 3% instead of 4%. What Ottawa can do alone is this project's reading of the Constitution.</li>
       <li><strong>Equalization is the best fixed rule for schools and transit, but not Canada's version.</strong> The version that does best takes from richer provinces as well as topping up poorer ones (12% of the gain for schools, against 9% for one-way equalization like Canada's). Neither is a clear winner, and taking money from provinces would need a constitutional amendment.</li>
       <li><strong>Health, schools and transit have no clear winner.</strong> A national health system wins 60% of sampled worlds, but where it loses it loses badly, so the rule that loses least is a 10% matching grant keeping 3% of the gain. Transit's best rule keeps 4%: US transit agencies' costs rise slightly with size rather than fall, so one national network would not save money.</li>
       <li><strong>A legislature of regional delegates is the worst rule tested.</strong> Each delegate wants spending in their region paid for by everyone (Besley and Coate's common pool), so it overspends by far more than any gain from coordinating.</li>
@@ -357,6 +358,17 @@ ol.findings li::marker { color: var(--accent); font-family: var(--font-display);
     <div class="sec-head"><span class="sec-num">§ 8</span><h2 id="s7">Checks on the method</h2></div>
     <div class="stats" id="checks"></div>
     <div class="stack" id="check-text"></div>
+    <div class="fig-title">Do the verdicts survive wider cost ranges and measured commuting?</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Area</th><th>Main run</th><th>Same tax at both levels</th><th>Each level's own tax mix</th><th>Commuting 0% to 2%</th></tr></thead>
+      <tbody>
+        <tr><td>Schools</td><td>Equalization both ways, 12%</td><td>Same, 12%</td><td>Same, 11%</td><td></td></tr>
+        <tr><td>Environment</td><td>Matching grant 20%, 39%</td><td>Same, 32%</td><td>Same, 29%</td><td></td></tr>
+        <tr><td>Transit</td><td>Equalization both ways, 4%</td><td>Same, 4%</td><td>Same, 3%</td><td>Same, 4%</td></tr>
+        <tr><td>Health</td><td>Matching grant 10%, 3%</td><td>Equalization both ways, 0.4%</td><td>Equalization both ways, 0.4%</td><td></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">The lowest-regret rule and the share of the attainable gain it keeps, on the same sampled worlds, with one range changed at a time (validation/range_sensitivity.py). Health has no clear winner, so its change is between rules that keep almost nothing. The main run keeps its original ranges.</p>
   </section>
 
   <section class="col stack" aria-labelledby="s-ahead">
@@ -689,6 +701,12 @@ function legend(container, modes, kind = "rect") {
 legend(document.getElementById("mode-legend"), MODES);
 
 /* verdict rows with stacked share bars */
+// Lowest-regret rule among those Ottawa can enact alone (validation/political_realities.py, LEGAL).
+function legalBest(name, d) {
+  const R = DATA.realities && DATA.realities.areas[name];
+  if (!R) return null;
+  return Object.values(d.best_per_mode).filter((f) => R.legal.alone.includes(f.mode)).sort((x, y) => x.mean_regret - y.mean_regret)[0];
+}
 (function verdicts() {
   const box = document.getElementById("verdicts");
   const table = document.getElementById("win-table");
@@ -734,6 +752,13 @@ legend(document.getElementById("mode-legend"), MODES);
       ? `No single national rule clearly beats this. The best one (${policyText(d.robust).toLowerCase()}) keeps ${pct(d.robust.gain_captured)} of a small prize. The rule to avoid: ${MODE_NAME.central.toLowerCase()}.`
       : `Keeps ${pct(d.robust.gain_captured)} of what perfect knowledge of the parameters would gain over regions deciding alone.`;
     el("div", { class: "why", text: why }, pick);
+    const legal = legalBest(name, d);
+    if (legal) {
+      const same = legal.policy === d.robust.policy;
+      el("div", { class: "why legal", text: same
+        ? `Ottawa can adopt the best national rule (${policyText(d.robust).toLowerCase()}) alone.`
+        : `Ottawa can't adopt the best national rule (${policyText(d.robust).toLowerCase()}) alone, in this reading of the Constitution. Best it can: ${policyText(legal).toLowerCase()}, keeping ${pct(legal.gain_captured)} of the gain against ${pct(d.robust.gain_captured)}.` }, pick);
+    }
     el("div", { class: "why", text: `Stakes: ${stakes > 0.66 ? "high" : stakes > 0.25 ? "medium" : "low"} (${pct(stakes)} of the largest area's).` }, pick);
     if (DATA.calibrated && DATA.wide[name]) {
       const before = verdictText(DATA.wide[name]);
@@ -948,7 +973,7 @@ legend(document.getElementById("mode-legend"), MODES);
     ["How unequal regions are in productivity", "all equal", "calibrated jointly with mobility", `Provincial average market incomes differ by ${(T.regional_income.market_income_cv * 100).toFixed(0)}%`, "Stats Can 11-10-0190"],
     ["People moving between regions per year", "up to 1.8%", "0.3% to 0.75%", `Canada: ${(T.migration.annual_rate * 100).toFixed(2)}% of people move province each year; the model's movers now follow jobs as well as services`, "Stats Can 17-10-0022"],
     ["How much richer provinces spend more", "not modelled", "schools 0.20, environment 0.16, transit 0.03, health 0.01", "Income elasticity of provincial spending, halved for the cost of the level", "Stats Can 10-10-0005, 36-10-0222"],
-    ["Cost of raising a dollar, national vs. provincial", "0 to 35% extra each", "federal 20% to 190% extra; provincial 0.68 to 1.36 times federal", "Computed on one basis: 2025 income tax rates, one formula, counting income that moves between provinces as no loss to Canada. Ratio 1.01 to 1.02 for Canada as a whole; 0.68 (Alberta, high incomes) to 1.36 (Nova Scotia and Quebec) province by province. Earlier versions used 1/4 to 4 from published estimates that mixed years, methods and the provinces' own view", "CRA, Revenu Qu\u00e9bec 2025 rates; validation/cost_of_funds.py; federal level Dahlby and Ferede 2022"],
+    ["Cost of raising a dollar, national vs. provincial", "0 to 35% extra each", "federal 20% to 190% extra; provincial 0.68 to 1.36 times federal", "Computed on one basis: 2025 income tax rates, one formula, counting income that moves between provinces as no loss to Canada. Ratio 1.01 to 1.02 for Canada as a whole; 0.68 (Alberta, high incomes) to 1.36 (Nova Scotia and Quebec) province by province. With sales and corporate taxes added: 1.00 to 1.04 for Canada and 0.55 to 1.46 by province if both levels raise the same tax; 0.70 to 1.13 and 0.53 to 1.57 if each uses its own mix (provincial corporate shares from Ontario and B.C. only). Dahlby and Ferede's same-year, same-method estimates find Ottawa far cheaper, counting income that moves to another province as lost", "CRA, Revenu Qu\u00e9bec 2025 rates; TaxTips 2025 (corporate); Fiscal Reference Tables; Dahlby and Ferede 2011, 2022"],
     ["Weight on inequality (redistribution)", "log utility only", "log utility, with 0.5 to 2.5 tested in § 6", "Estimated at 1.26 (1.19 to 1.34 across six surveys)", "Layard, Mayraz and Nickell 2008"],
     ["Official-language minority by region", "none", "19.5% French overall", "2021 Census, French as first official language spoken: Quebec 82.2%, New Brunswick 30.0%, Ontario 3.4%, Canada 21.4%; mapped onto 16 regions by population", "Stats Can, The Daily, Aug 17, 2022"],
     ["Schools: cost of one national curriculum to minority-language residents", "none", "0 to 30% of the good's value, 0 to 80% accommodated", "No measurement exists; shown as a threshold map", "none"],
@@ -960,6 +985,7 @@ legend(document.getElementById("mode-legend"), MODES);
     ["Transit benefit commuters carry across the metro boundary", "no city level", "0 to 20%", "Statistics Canada adds a municipality to a metro area when at least 50% of its workers commute to the core, so fewer than half of those left outside commute in", "Census of Population 2021 Dictionary"],
     ["Environment: benefit felt in other provinces (spillover)", "30% to 80%", "10% to 31%", "Weighted by what provinces spend on each part: waste and wastewater, whose benefits mostly stay home, are about two thirds. The spillover of each part is assumed", "Stats Can 10-10-0005"],
     ["Transit: saving from one bigger network", "0% to 20%", "-10% to +5%", "US bus operators' cost per vehicle-hour rises with size (elasticity about +0.11, +0.08 to +0.14 within two standard errors, for about 290 directly operated agencies); no Canadian estimate", "FTA National Transit Database 2023-2024"],
+    ["Transit: benefit commuters carry to another province", "5% to 35%", "0% to 10%", "0.65% of workers with a usual workplace work in another province (0.30% without Ontario-Quebec flows; at most 1.9%, Saskatchewan). Rerun at 0% to 2%: same rule", "Stats Can 98-10-0459 (2021 Census, taken during the pandemic)"],
     ["Other spillovers to neighbours; crowding; size of the city-countryside taste gap", "guessed", "still guessed", "No clean Canadian measurement. Differences between cities are now taken from transit use; the overall city-countryside gap is still sampled over a wide range", "none"],
   ];
   const table = document.getElementById("calib-table");
