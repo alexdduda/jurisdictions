@@ -197,7 +197,7 @@ measurements wherever Canadian evidence exists:
 | disagreement within vs. between provinces | 2019 Canadian Election Study, 37,000 respondents (`data/scripts/ces_disagreement.py`) |
 | income inequality | 11-10-0134 market-income Gini |
 | mobility | 17-10-0022 interprovincial migration, 0.75% a year, used as an upper bound |
-| cost of raising money, national vs. provincial | Computed on one basis from 2025 income tax rates (`validation/cost_of_funds.py`): provincial/federal ratio 0.68 to 1.36 by province, 1.01 to 1.02 for Canada; assumes income moving between provinces is no loss to Canada (see "Wider cost ranges and commuting"); federal level from Dahlby and Ferede |
+| cost of raising money, national vs. provincial | Computed on one basis from 2025 income tax rates (`validation/cost_of_funds.py`): provincial/federal ratio 0.68 to 1.36 by province, 1.01 to 1.02 for Canada; no income moving between provinces; with a share moving and taxed where it goes, 1.01 to 1.15 (to 2.21 if it all goes to Alberta), which makes four verdicts conditional (see "Income that moves between provinces"); federal level from Dahlby and Ferede |
 
 Transit scale savings and the environmental spillover are now measured
 (below, "Measured inputs that replaced guesses"); other spillovers and crowding
@@ -455,6 +455,41 @@ schools, the environment and transit keep their rule, with less gain for the
 environment (29% to 32% against 39%); health moves between rules that keep almost
 nothing. The defaults are unchanged. Page cards also show the best rule
 Ottawa can adopt alone.
+
+### Income that moves between provinces
+
+An earlier version said everything turned on counting moved income as all
+lost or all kept. Neither is right: income that moves to another province is
+taxed there, so Canada loses only the difference in combined rates.
+`validation/cost_of_funds.py` (`income_shifting`) computes that, with the share
+of a province's base response that moves (34% to 83%) read from Dahlby and
+Ferede's regressions with both levels' rates, total response capped at 0.70.
+For Canada as a whole a provincial dollar then costs 1.01 to 1.15 times a
+federal one if moved income spreads over the other provinces, 1.07 to 2.21 if
+it all goes to Alberta. Provinces see their own revenue only: moved income is
+lost to them and Ottawa's losses are ignored, 0.39 to 2.69 times Ottawa's cost,
+lower than the true cost in 85% of cases. The model now separates the two:
+`World.local_decision_overhead` is what regions act on, `local_overhead` what
+it costs (default: the same).
+
+`validation/range_sensitivity.py` reruns schools, the environment, transit and
+health. With exactly equal costs every rule stays. With the true cost (moved income
+to the others or to Alberta) all four move to a foundation grant at 0.2, keeping
+42% to 58% of the gain; with provinces acting on their own cost, the same except
+health (a national standard). With moved income to the other provinces only,
+schools, transit and health move to a foundation grant (34%, 21%, 18%) and the
+environment keeps its matching grant (46%). With
+Ottawa's cost from the same calculation (0.06 to 0.62 extra, against 0.2 to 1.9),
+schools and health move to a national standard even at equal costs, and the
+environment joins them once the true ratio is used. So the four verdicts are
+conditional on the cost ratio; the main run keeps a ratio centred on 1.
+
+Limits: the 0.70 cap comes from top earners; the regression shares are weak (the
+federal effect is insignificant in one specification); the model has one
+provincial cost for all regions, so the Canada-weighted average is used (an
+earlier draft drew one province's cost for everyone and is kept as a stress test,
+`*_province`); equalization, which refunds receiving provinces part of a lost
+base, is left out.
 
 ### Accuracy checks
 

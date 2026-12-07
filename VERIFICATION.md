@@ -129,6 +129,10 @@ only secondary sources could be reached, that is stated. Checked October 2026.
 | Provincial/federal cost of raising a dollar with sales and corporate taxes: 1.00 to 1.04 (same tax), 0.70 to 1.13 (own mix) | `validation/cost_of_funds.py`. Assumptions: corporate elasticity 0.4 to 1.2, 50% to 100% of spending taxed, provincial corporate share 15% to 25%. Quebec's and Alberta's shares were not found |
 | Attachment to the province (CES 1997-2011): net share siding with the province on power, fair treatment and which government looks after you; Quebec 0.31, Newfoundland and Labrador 0.34, Saskatchewan 0.29, Alberta 0.28, Ontario -0.04. In 2004, 39% blamed the provincial government for longer health waits, 30% the federal government, 30% both | `data/scripts/regional_attachment.py` |
 
+| Dahlby and Ferede regressions with both levels' rates: personal income (table 4) provincial -0.694 vs federal -0.458 (col. 4, federal insignificant) and -1.744 vs -0.305 (col. 5); corporate (table 3) -2.849 vs -1.657 (col. 2) and -2.737 vs -0.946 (col. 3). Read as the share of a provincial response that moves to other provinces, one minus federal over provincial: 34%, 83%, 42%, 65% (this project's reading, not the authors') | C.D. Howe Working Paper (March 2011), read directly |
+| Milligan and Smart: if shifted income reappears in another province there is no vertical externality and the receiving province gains revenue; they "cannot present estimates" of these indirect effects; equalization refunds recipients part of a lost base, 3 to 5 years later | IRPP, *Provincial Taxation of High Incomes* (2015), pp. 499-502, read directly |
+| Mintz and Smart: income-shifting firms respond to provincial corporate rates about twice as strongly as other firms (4.9 against 2.3) | *Journal of Public Economics* (2004), seen only in a search summary; not used in the model |
+
 ## Not verified
 
 - In `validation/political_realities.py`: how far each kind of rule puts Ottawa in charge (INTRUSION), the size of the attachment cost (identity_scale 0 to 1), the reading of today's arrangement in model terms (STATUS_QUO), and the legal reading that a uniform federal carbon price displacing stricter provincial ones would need amendment (the 2021 reference upheld minimum standards; a uniform price is untested).
@@ -138,6 +142,7 @@ only secondary sources could be reached, that is stated. Checked October 2026.
 
 
 - Elasticity of taxable income for all Canadian taxpayers, sampled 0.1 to 0.4 in `validation/cost_of_funds.py`: an assumption. Sillamaa and Veall (2001) find Canadian responses smaller than the US's, and a summary of Saez, Slemrod and Giertz (2012) gives about 0.25 as a mid-range figure, but no abstract read states a number. Bounded above by the top-earner figure (Confirmed above); the lower end is not checked.
+- In `validation/cost_of_funds.py` (`income_shifting`): moved shares 34% to 83% (personal only; the corporate 42% to 65% is not used), total elasticity capped at 0.70 from top-earner estimates, and moved income going to the other provinces' average or all to Alberta. All assumptions built on the regressions above.
 - Share of the carbon rebate voters perceive, sampled 0 to 0.6 in `validation/politics.py`: an assumption informed by Mildenberger et al. (2022), bounded above by the measured awareness of 55% to 75% (Confirmed above); how much aware recipients underestimate is not measured in what was read.
 
 - The May 2023 transit shares for Toronto, Montreal and Vancouver (Labour Force

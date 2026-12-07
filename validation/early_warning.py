@@ -80,11 +80,12 @@ def main() -> dict:
             "number": "Provincial cost of raising a dollar relative to federal (excess burden ratio)",
             "flips": f"national standard for the environment from {env_nat}; for schools from {sch_nat}; provinces below that",
             "threshold": {"environment": env_nat, "schools": sch_nat},
-            "current": f"{canada_lo} to {canada_hi} for Canada as a whole; {ratio_lo} to {ratio_hi} province by province (2025 income tax, one method)",
+            "current": f"{canada_lo} to {canada_hi} for Canada as a whole; {ratio_lo} to {ratio_hi} province by province (2025 income tax, one method, no income moving between provinces); 1.01 to 1.15 for Canada if a share moves and is taxed where it goes, up to 2.21 if it all goes to Alberta (validation/range_sensitivity.py)",
             "status": (f"schools: below the threshold everywhere, so provinces with equalization; "
                        f"environment: at the threshold for Canada as a whole, so a near-tie: a national standard wins most sampled worlds, "
-                       f"but a 20% matching grant loses least across them"),
-            "watch": "Combined federal-provincial marginal rates (each budget) and new estimates of how taxable income responds to rates; sales and corporate taxes are not yet included.",
+                       f"but a 20% matching grant loses least across them. Counting income that moves between provinces, schools moves to a foundation grant, "
+                       f"and the environment too if moved income can all go to Alberta"),
+            "watch": "Combined federal-provincial marginal rates (each budget) and new estimates of how taxable income responds to rates; sales and corporate taxes are included (validation/cost_of_funds.py). Above all, a direct estimate of how much income provinces lose to each other: even a 1% to 15% premium on provincial money moves schools, transit and health to a foundation grant, a rule the threshold map does not cover.",
         },
         {
             "area": "environment",
@@ -102,7 +103,7 @@ def main() -> dict:
             "number": "Provincial cost of raising a dollar relative to federal (excess burden ratio), with no scale saving",
             "flips": f"national provision from a ratio of {health_nat}; matching grants or a floor below",
             "threshold": health_nat,
-            "current": f"{canada_lo} to {canada_hi} for Canada as a whole",
+            "current": f"{canada_lo} to {canada_hi} for Canada as a whole; 1.01 to 1.15 counting income that moves between provinces",
             "status": "well below the threshold, so provinces with a small matching grant; the threshold falls as scale savings rise (national from a ratio of 1 with a 5% saving), which is why health has no clear winner",
             "watch": "The same tax-rate data as for schools; a Canadian estimate of administrative scale economies in health insurance.",
         },

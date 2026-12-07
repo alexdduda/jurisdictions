@@ -165,6 +165,10 @@ class World:
     deadweight: float = 0.5        # efficiency loss of redistributive taxes
     national_overhead: float = 0.1 # extra cost per unit of money run through the centre
     local_overhead: float = 0.0    # extra cost per unit of money raised and spent locally
+    # What a region's government believes its own money costs, when that differs from what
+    # it costs the country (income that moves away, losses to other governments). Negative:
+    # the same as local_overhead. Used only to choose levels; welfare uses local_overhead.
+    local_decision_overhead: float = -1.0
     max_level: float = 1.5
     max_tax: float = 0.9
     # Inequality aversion in redistribution: utility of consumption is
@@ -197,6 +201,10 @@ class World:
     # or "us_states" (fifty). The total number of agents stays about grid**2 x
     # agents_per_region.
     geography: str = ""
+
+    @property
+    def decision_overhead(self) -> float:
+        return self.local_overhead if self.local_decision_overhead < 0 else self.local_decision_overhead
 
     def domain(self, name: str) -> Domain:
         for d in self.domains:
@@ -476,7 +484,7 @@ class _Run:
             match = policy.level if policy.mode == "matched" else 0.0
             local_share = 1.0 - match
             unit = 1.0
-            price = max(local_share, 0.05) * (1 + w.local_overhead)
+            price = max(local_share, 0.05) * (1 + w.decision_overhead)
             local = [
                 _clamp(_median([theta[i] for i in res]) * (1 - s) / (price * burden[r]), 0, w.max_level) if res else 0.0
                 for r, res in enumerate(residents)
@@ -551,7 +559,7 @@ class _Run:
         elif policy.mode == "city":
             local_share = 1.0 - _clamp(policy.level, 0.0, 0.95)
             unit = 1.0
-            price = max(local_share, 0.05) * (1 + w.local_overhead)
+            price = max(local_share, 0.05) * (1 + w.decision_overhead)
             # Each place ignores what it gives the other place and neighbouring regions.
             p = [
                 _clamp(_median([theta[i] for i in places[j]]) * (1 - s - sm) / (price * burden[j // 2]), 0, w.max_level)
@@ -563,7 +571,7 @@ class _Run:
             match = policy.level if policy.mode == "matched" else 0.0
             local_share = 1.0 - match
             unit = 1.0
-            price = max(local_share, 0.05) * (1 + w.local_overhead)
+            price = max(local_share, 0.05) * (1 + w.decision_overhead)
             eff_burden = burden
             if policy.mode in ("equalized", "equalized_both") and k:
                 topped = _topped(policy, self.regional_income, self.national_income)
@@ -643,7 +651,7 @@ class _Run:
         elif policy.mode == "city":
             local_share = 1.0 - _clamp(policy.level, 0.0, 0.95)
             unit = 1.0
-            price = max(local_share, 0.05) * (1 + w.local_overhead)
+            price = max(local_share, 0.05) * (1 + w.decision_overhead)
             p = [[
                 _clamp(_median(tastes[r][j]) * (1 - s - sm) / (price * burden[r]), 0, w.max_level)
                 if places[r][j] else 0.0
@@ -652,7 +660,7 @@ class _Run:
             match = policy.level if policy.mode == "matched" else 0.0
             local_share = 1.0 - match
             unit = 1.0
-            price = max(local_share, 0.05) * (1 + w.local_overhead)
+            price = max(local_share, 0.05) * (1 + w.decision_overhead)
             if policy.mode in ("equalized", "equalized_both") and k:
                 topped = _topped(policy, self.regional_income, self.national_income)
                 eff_burden = [(self.national_income / topped[r]) ** k if topped[r] > 0 else 1.0 for r in range(R)]

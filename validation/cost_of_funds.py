@@ -28,6 +28,11 @@ top earners (0.664, which includes shifting between provinces) on the
 province's rate alone. The model's welfare should use the social cost; the
 own view is reported as an upper bound for what provinces act on.
 
+The social cost above lets no income move between provinces. `income_shifting`
+lets a share of the response move, taxed in the receiving province, so Canada
+loses only the difference in rates. An earlier version framed the choice as
+counting moved income as all lost or all kept; neither is right.
+
 Inputs:
   * 2025 rates: CRA "Tax rates and income brackets" (federal 14.5% blended for
     2025, provinces except Quebec); Revenu Quebec 2025 rates; Quebec
@@ -59,9 +64,8 @@ levels for one year (2006) and one method: federal 1.71 corporate, 1.17 personal
 1.11 sales; provincial personal 1.45 (Alberta) to 3.85 (Quebec), sales 1.00 to
 1.21. Their provincial figures treat income that moves to another province as
 lost, and leave out what a provincial rate costs Ottawa; they read the result as
-Ottawa raising money much more cheaply. The equal-cost result here rests on
-counting moved income as no loss to Canada. Their data also give a provincial
-view in which it isn't.
+Ottawa raising money much more cheaply. Counting what the receiving province
+collects (income_shifting) gives a ratio a little above 1, not far above it.
 
     python3 validation/cost_of_funds.py      # writes validation/cost_of_funds.json
 """
@@ -182,6 +186,64 @@ def all_taxes(w) -> dict:
             "federal_corporate_share": round(fed_share, 3)}
 
 
+MOVED_SHARE = (0.34, 0.6, 0.83)  # part of a province's base response that moves to other provinces
+MAX_ELASTICITY = 0.70            # total (real plus moved): Milligan and Smart 0.664 for the top 1%, Dahlby and Ferede 0.70
+MAX_RATIO = 10.0
+
+
+def income_shifting(w) -> dict:
+    """What a province's tax dollar costs Canada, and what it costs as the province sees it, relative to a federal dollar.
+
+    Of a provincial rate's effect on the base, a share moves to other provinces
+    and is taxed there; only the difference in combined rates is lost. Shares
+    from Dahlby and Ferede's regressions with both levels' rates (one minus
+    federal over provincial effect): personal 0.34 (table 4 col. 4, federal
+    effect insignificant) and 0.83 (col. 5); corporate 0.42 and 0.65 (table 3
+    cols. 2 and 3). Moved income goes to the average of the other provinces, or to
+    Alberta, the lowest-tax one. The province's own view counts its own
+    revenue only: income that moves is lost, and what Ottawa loses is ignored
+    (equalization, which refunds recipients part of a lost base, is left out).
+    `all_lost` treats every dollar moved as lost to Canada, for comparison.
+    """
+    fw = {p: w[p] * (1 - QUEBEC_ABATEMENT if p == "Quebec" else 1) for p in ca.PROVINCES}
+    cases, canada, dropped = {"social_only": [], "both_views": [], "all_lost": []}, {"social": [], "own": [], "all_lost": []}, 0
+    detail = []
+    for er in ELASTICITY:
+        for s in MOVED_SHARE:
+            es = er * s / (1 - s)
+            if er + es > MAX_ELASTICITY:
+                dropped += 1
+                continue
+            for y in INCOMES:
+                for c in SALES_COVERAGE:
+                    t = {p: 1 - (1 - sum(rates(p, y))) / (1 + c * SALES[p]) for p in ca.PROVINCES}
+                    f = federal_mcf(er, t, fw) - 1
+                    for dest in ("average", "Alberta"):
+                        row = {"social": {}, "own": {}, "all_lost": {}}
+                        for p in ca.PROVINCES:
+                            other = (t["Alberta"] if dest == "Alberta" and p != "Alberta"
+                                     else sum(w[q] * t[q] for q in ca.PROVINCES if q != p) / (1 - w[p]))
+                            cost = lambda loss: min((1 / (1 - loss) - 1) / f, MAX_RATIO) if loss < 1 else MAX_RATIO
+                            row["social"][p] = cost((er * t[p] + es * (t[p] - other)) / (1 - t[p]))
+                            row["own"][p] = cost((er + es) * rates(p, y)[1] / (1 - t[p]))
+                            row["all_lost"][p] = cost((er + es) * t[p] / (1 - t[p]))
+                            n = max(1, round(w[p] * 20))  # weight provinces by taxable income
+                            cases["social_only"] += [(row["social"][p], row["social"][p])] * n
+                            cases["both_views"] += [(row["social"][p], row["own"][p])] * n
+                            cases["all_lost"] += [(row["all_lost"][p], row["all_lost"][p])] * n
+                        avg = {k: sum(w[p] * row[k][p] for p in w) for k in row}
+                        for k in row:
+                            canada[k].append(avg[k])
+                        detail.append({"real_elasticity": er, "moved_share": s, "income": y, "sales_coverage": c, "destination": dest,
+                                       "federal_excess": round(f, 4), **{k: round(v, 4) for k, v in avg.items()}})
+    return {"canada": {k: [round(min(v), 3), round(sorted(v)[len(v) // 2], 3), round(max(v), 3)] for k, v in canada.items()},
+            "dropped_above_max_elasticity": dropped,
+            # One cost stands for all provinces in the model, so the country's average is the case to draw;
+            # drawing one province's cost for everyone ("cases") is a stress test.
+            "canada_cases": detail,
+            "cases": {k: [[round(max(a, 0.0), 4), round(max(b, 0.0), 4)] for a, b in sorted(v)] for k, v in cases.items()}}
+
+
 def main() -> dict:
     w = weights()
     out = {"incomes": INCOMES, "elasticities": ELASTICITY, "combined_rates": {}, "by_elasticity": {}}
@@ -221,6 +283,8 @@ def main() -> dict:
     }
     out["weights"] = {p: round(v, 4) for p, v in w.items()}
     out["all_taxes"] = all_taxes(w)
+    out["income_shifting"] = income_shifting(w)
+    print(json.dumps({k: v for k, v in out["income_shifting"].items() if k != "cases"}, indent=1))
     print(json.dumps(out["all_taxes"], indent=1))
     (ROOT / "validation" / "cost_of_funds.json").write_text(json.dumps(out, indent=2))
     print(json.dumps({k: out[k] for k in ("social_ratio", "own_view_ratio_at_e_0.25")}, indent=1))

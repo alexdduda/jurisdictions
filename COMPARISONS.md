@@ -49,6 +49,16 @@ first, Dahlby and Ferede (C.D. Howe Working Paper, March 2011, table 6) do give 
 same-year, same-method pair for 2006: federal 1.71 (corporate), 1.17 (personal) and
 1.11 (sales); provincial 1.45 to 3.85 (personal) and 1.00 to 1.21 (sales). An
 earlier version of this file wrongly said no matched pair existed. They conclude
-Ottawa raises money much more cheaply. This project's ratio of about 1 differs
-because it counts income that moves between provinces as no loss to Canada. For
-the second, only US data were found.
+Ottawa raises money much more cheaply. This project's ratio differs because
+income that moves to another province is still taxed there: Canada loses only
+the difference in rates, and Ottawa loses federal revenue when a province's
+rate drives income away. Milligan and Smart (IRPP, 2015) set out this accounting
+(no vertical externality if the income reappears elsewhere; the receiving
+province gains revenue) and say they cannot estimate these indirect effects. On
+that accounting the ratio is 1.01 to 1.15 for Canada, more if moved income goes
+to low-tax Alberta, and provinces acting on their own revenue see money as
+cheaper than it is in most cases (the horizontal externality pushes them to
+spend less, the vertical one to spend more, and the second is larger here). Even
+that small premium moves schools and transit, and with Alberta as a destination
+the environment and health, to a foundation grant (README, "Income that moves
+between provinces"). For the second, only US data were found.

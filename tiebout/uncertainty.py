@@ -21,6 +21,7 @@ import math
 import random
 import time
 from dataclasses import replace
+from functools import lru_cache
 from pathlib import Path
 
 from .config import DEFAULT_WORLD
@@ -305,7 +306,42 @@ def world_ranges(domain_name: str, ranges: dict) -> dict:
     return {**ranges["public_good_world"], **ranges["domains"][domain_name]}
 
 
+@lru_cache(maxsize=None)
+def _cost_cases(view: str) -> tuple:
+    """(cost to Canada, cost the province acts on), both relative to Ottawa's, sorted by the first.
+
+    Canada-weighted averages, or (the _province views, a stress test) one province's cost for all."""
+    cof = json.loads((Path(__file__).resolve().parent.parent / "validation" / "cost_of_funds.json").read_text())
+    if view.endswith("_province"):
+        return tuple(tuple(c) for c in cof["income_shifting"]["cases"][view.removesuffix("_province")])
+    if view == "equal":  # control: both levels cost the same, Ottawa's cost as sampled
+        return ((1.0, 1.0),)
+    if view == "equal_joint":  # control: both cost the same, at Ottawa's computed cost
+        return tuple(sorted((1.0, 1.0, c["federal_excess"]) for c in cof["income_shifting"]["canada_cases"]))
+    if view == "social_only_avg":  # true cost, moved income to the average of the others, Ottawa's cost as sampled
+        return tuple(sorted((c["social"], c["social"]) for c in cof["income_shifting"]["canada_cases"] if c["destination"] == "average"))
+    if view.endswith("_avgdest"):  # moved income goes to the average of the other provinces, never all to Alberta
+        keys = {"social_only_avgdest": ("social", "social"), "both_views_avgdest": ("social", "own")}[view]
+        return tuple(sorted((c[keys[0]], c[keys[1]], c["federal_excess"]) for c in cof["income_shifting"]["canada_cases"]
+                            if c["destination"] == "average"))
+    if view.endswith("_joint"):  # third entry: Ottawa's own excess cost in the same case
+        keys = {"social_only_joint": ("social", "social"), "both_views_joint": ("social", "own")}[view]
+        return tuple(sorted((c[keys[0]], c[keys[1]], c["federal_excess"]) for c in cof["income_shifting"]["canada_cases"]))
+    true, acted_on = {"social_only": ("social", "social"), "both_views": ("social", "own"), "all_lost": ("all_lost", "all_lost")}[view]
+    return tuple(sorted((c[true], c[acted_on]) for c in cof["income_shifting"]["canada_cases"]))
+
+
 def build(base: World, domain: Domain, params: dict[str, float]) -> tuple[World, Domain]:
+    for view in [k.removeprefix("cost_case_") for k in params if k.startswith("cost_case_")]:
+        # A uniform draw picks one computed case, so the two costs stay consistent (validation/range_sensitivity.py).
+        if f"cost_case_{view}" in params:
+            cases = _cost_cases(view)
+            social, acted_on, *federal = cases[min(int(params[f"cost_case_{view}"] * len(cases)), len(cases) - 1)]
+            params = {k: v for k, v in params.items() if k != "overhead_log_ratio"}
+            if federal:
+                params["national_overhead"] = federal[0]
+            params["overhead_ratio"] = social
+            params["local_decision_overhead"] = params["national_overhead"] * acted_on
     if "overhead_log_ratio" in params and "overhead_ratio" not in params:
         # An explicit ratio (a threshold-map axis) takes precedence over the sampled log ratio.
         params = {**params, "overhead_ratio": math.exp(params["overhead_log_ratio"])}

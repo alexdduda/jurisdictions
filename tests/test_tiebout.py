@@ -384,6 +384,35 @@ class LanguageAndSchools(unittest.TestCase):
         self.assertGreater(mean_taste(q), mean_taste(a))
 
 
+class TestDecisionCost(unittest.TestCase):
+    """A region can act on a cost of money that differs from what it costs the country."""
+
+    def world(self, **kw):
+        from dataclasses import replace
+        from tiebout.config import DEFAULT_WORLD
+        return replace(DEFAULT_WORLD, domains=(DEFAULT_WORLD.domain("schools"),), local_overhead=0.4, **kw)
+
+    def outcome(self, **kw):
+        from tiebout.model import simulate
+        return simulate(self.world(**kw), {}, 1)
+
+    def test_default_is_the_true_cost(self):
+        self.assertEqual(self.outcome().welfare, self.outcome(local_decision_overhead=0.4).welfare)
+
+    def test_misjudging_the_cost_either_way_lowers_welfare(self):
+        right = self.outcome().welfare
+        self.assertLess(self.outcome(local_decision_overhead=3.0).welfare, right)
+        self.assertLess(self.outcome(local_decision_overhead=0.0).welfare, right)
+
+    def test_cost_cases_set_both_costs(self):
+        from tiebout.config import DEFAULT_WORLD
+        from tiebout.uncertainty import _cost_cases, build
+        cases = _cost_cases("both_views")
+        w, _ = build(DEFAULT_WORLD, DEFAULT_WORLD.domain("schools"), {"national_overhead": 0.5, "cost_case_both_views": 0.0})
+        self.assertAlmostEqual(w.local_overhead, 0.5 * cases[0][0])
+        self.assertAlmostEqual(w.decision_overhead, 0.5 * cases[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()
 
