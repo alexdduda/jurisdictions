@@ -169,6 +169,11 @@ class World:
     # it costs the country (income that moves away, losses to other governments). Negative:
     # the same as local_overhead. Used only to choose levels; welfare uses local_overhead.
     local_decision_overhead: float = -1.0
+    # Per-region costs, in the geography's region order (needs `geography`): the extra
+    # cost of a region's own money to the country, and what the region acts on. Empty:
+    # local_overhead and decision_overhead everywhere.
+    local_overhead_by_region: tuple = ()
+    decision_overhead_by_region: tuple = ()
     max_level: float = 1.5
     max_tax: float = 0.9
     # Inequality aversion in redistribution: utility of consumption is
@@ -327,6 +332,12 @@ class _Run:
             self.home = [world.agents_per_region] * self.R
             self.weight = [1.0] * self.N
         self.origin = list(self.region)
+        # Per-region cost factors relative to the uniform overheads (1 everywhere by default).
+        for name, by, base in (("lof", world.local_overhead_by_region, world.local_overhead),
+                               ("ldf", world.decision_overhead_by_region, world.decision_overhead)):
+            if by and len(by) != self.R:
+                raise ValueError(f"{len(by)} regional costs for {self.R} regions")
+            setattr(self, name, [(1 + v) / (1 + base) for v in by] if by else [1.0] * self.R)
         self.origin_count = list(self.home)
         # Skill is portable; income also depends on the region's productivity.
         self.skill = [math.exp(rng.gauss(0, world.income_sigma)) for _ in range(self.N)]
@@ -486,7 +497,7 @@ class _Run:
             unit = 1.0
             price = max(local_share, 0.05) * (1 + w.decision_overhead)
             local = [
-                _clamp(_median([theta[i] for i in res]) * (1 - s) / (price * burden[r]), 0, w.max_level) if res else 0.0
+                _clamp(_median([theta[i] for i in res]) * (1 - s) / (price * burden[r] * self.ldf[r]), 0, w.max_level) if res else 0.0
                 for r, res in enumerate(residents)
             ]
             p = _bound(local, policy)
@@ -500,7 +511,7 @@ class _Run:
             topped = _topped(policy, self.regional_income, self.national_income)
             eq_burden = [(self.national_income / topped[r]) ** k if topped[r] > 0 else 1.0 for r in range(self.R)]
             local = [
-                _clamp(_median([theta[i] for i in res]) * (1 - s) / (price * eq_burden[r]), 0, w.max_level) if res else 0.0
+                _clamp(_median([theta[i] for i in res]) * (1 - s) / (price * eq_burden[r] * self.ldf[r]), 0, w.max_level) if res else 0.0
                 for r, res in enumerate(residents)
             ]
             p = local
@@ -518,7 +529,7 @@ class _Run:
         national_tax = (national_spend + equalization_spend) * (1 + w.national_overhead)
         gain = [d.weight * 2 * experienced[r] for r in range(self.R)]
         local_cost = unit * local_share * (1 + w.local_overhead)
-        cost = [d.weight * (local_cost * burden[r] * (p[r] ** 2 - f * f) + national_tax) for r in range(self.R)]
+        cost = [d.weight * (local_cost * burden[r] * self.lof[r] * (p[r] ** 2 - f * f) + national_tax) for r in range(self.R)]
         penalty = 0.0
         if d.content_weight and policy.mode == "central":
             penalty = d.weight * d.content_weight * (1 - _clamp(d.national_accommodation, 0.0, 1.0)) * 0.25
@@ -562,7 +573,7 @@ class _Run:
             price = max(local_share, 0.05) * (1 + w.decision_overhead)
             # Each place ignores what it gives the other place and neighbouring regions.
             p = [
-                _clamp(_median([theta[i] for i in places[j]]) * (1 - s - sm) / (price * burden[j // 2]), 0, w.max_level)
+                _clamp(_median([theta[i] for i in places[j]]) * (1 - s - sm) / (price * burden[j // 2] * self.ldf[j // 2]), 0, w.max_level)
                 if places[j] else 0.0
                 for j in range(2 * R)
             ]
@@ -579,7 +590,7 @@ class _Run:
             # One level per province: it internalises the city-suburb spillover
             # (a uniform level gives each place (1 - s) of its own provision).
             regional = [
-                _clamp(_median([theta[i] for i in res]) * (1 - s) / (price * eff_burden[r]), 0, w.max_level)
+                _clamp(_median([theta[i] for i in res]) * (1 - s) / (price * eff_burden[r] * self.ldf[r]), 0, w.max_level)
                 if res else 0.0
                 for r, res in enumerate(residents)
             ]
@@ -606,7 +617,7 @@ class _Run:
         national_tax = (national_spend + equalization_spend) * (1 + w.national_overhead)
         local_cost = unit * local_share * (1 + w.local_overhead)
         gain = [d.weight * 2 * experienced[j] for j in range(2 * R)]
-        cost = [d.weight * (local_cost * place_burden[j] * (p[j] ** 2 - f * f) + national_tax) for j in range(2 * R)]
+        cost = [d.weight * (local_cost * place_burden[j] * self.lof[j // 2] * (p[j] ** 2 - f * f) + national_tax) for j in range(2 * R)]
         return ("pg2", d.name, theta, gain, cost, 0.0, regional_level)
 
     def place_of(self, i: int, r: int) -> int:
@@ -653,7 +664,7 @@ class _Run:
             unit = 1.0
             price = max(local_share, 0.05) * (1 + w.decision_overhead)
             p = [[
-                _clamp(_median(tastes[r][j]) * (1 - s - sm) / (price * burden[r]), 0, w.max_level)
+                _clamp(_median(tastes[r][j]) * (1 - s - sm) / (price * burden[r] * self.ldf[r]), 0, w.max_level)
                 if places[r][j] else 0.0
                 for j in range(npl[r])] for r in range(R)]
         else:
@@ -665,7 +676,7 @@ class _Run:
                 topped = _topped(policy, self.regional_income, self.national_income)
                 eff_burden = [(self.national_income / topped[r]) ** k if topped[r] > 0 else 1.0 for r in range(R)]
             regional = [
-                _clamp(_median([t for ts in tastes[r] for t in ts]) * (1 - s) / (price * eff_burden[r]), 0, w.max_level)
+                _clamp(_median([t for ts in tastes[r] for t in ts]) * (1 - s) / (price * eff_burden[r] * self.ldf[r]), 0, w.max_level)
                 if residents[r] else 0.0
                 for r in range(R)
             ]
@@ -697,7 +708,7 @@ class _Run:
                 other = city_mean if j == last else p[r][last]
                 experienced = (1 - s - sm) * p[r][j] + sm * other + s * nbr
                 g.append(d.weight * 2 * experienced)
-                c.append(d.weight * (local_cost * eff_burden[r] * (p[r][j] ** 2 - f * f) + national_tax))
+                c.append(d.weight * (local_cost * eff_burden[r] * self.lof[r] * (p[r][j] ** 2 - f * f) + national_tax))
             gain.append(g)
             cost.append(c)
         return ("pgm", d.name, d, gain, cost, 0.0, regional_level)

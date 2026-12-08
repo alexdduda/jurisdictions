@@ -156,14 +156,18 @@ def canada_ranges(targets: dict | None = None, capacity: dict | None = None,
     # federal health spending) provinces sit 0.19 to 0.25 apart in units of
     # within-province disagreement, so within = heterogeneity / rho is 0.09 to
     # 0.14, under the model's ceiling. Spillover is small and unmeasured (patients
-    # treated out of province, infectious disease); national purchasing of drugs
-    # and equipment might save a little (no Canadian estimate of the saving: 0 to 10%).
+    # treated out of province, infectious disease). National purchasing: the
+    # provinces' joint drug negotiator (pCPA) reports saving public plans $5.4
+    # billion in 2025-26, against $413 billion of health spending in 2025 (CIHI
+    # forecast), 1.3%. That is a saving on list prices from buying together, which
+    # provinces already do without Ottawa, so it bounds what one national buyer
+    # would add: 0 to 1.5% (earlier versions 0 to 10%, unmeasured).
     if "health" in het and "health" in capacity:
         lo, hi = het["health"]
         rho = _health_rho(root)
         domains["health"]["within"] = (round(lo / rho[1], 3), round(hi / rho[0], 3))
         domains["health"]["spillover"] = (0.00, 0.15)
-        domains["health"]["scale"] = (0.00, 0.10)
+        domains["health"]["scale"] = (0.00, 0.015)
     else:
         domains.pop("health")
     # Transit gets a city level. 72% of Canadians live in a census metropolitan area
@@ -331,8 +335,58 @@ def _cost_cases(view: str) -> tuple:
     return tuple(sorted((c[true], c[acted_on]) for c in cof["income_shifting"]["canada_cases"]))
 
 
+MEASURED = {  # view: (destination, Ottawa's cost from the case, provinces act on their own cost)
+    "measured": ("migration", True, True),
+    "measured_true_only": ("migration", True, False),
+    "measured_federal_range": ("migration", False, True),
+    "measured_average": ("average", True, True),
+    "measured_alberta": ("Alberta", True, True),
+    # Personal tax over the CRA income distribution with elasticities by bracket
+    # (income_shifting_distribution): all three schedules, or one.
+    "dist": ("migration", True, True),
+    "dist_pbo": ("migration", True, True),
+    "dist_finance": ("migration", True, True),
+    "dist_true_only": ("migration", True, False),
+    "dist_federal_range": ("migration", False, True),
+}
+DIST_SCHEDULE = {"dist_pbo": "PBO", "dist_finance": "Finance"}
+
+
+@lru_cache(maxsize=None)
+def _mix_cases(destination: str, view: str = "measured") -> tuple:
+    cof = json.loads((Path(__file__).resolve().parent.parent / "validation" / "cost_of_funds.json").read_text())
+    shifting = cof["income_shifting"]
+    if view.startswith("dist"):
+        sched = DIST_SCHEDULE.get(view)
+        return tuple(c for c in shifting["distribution_cases"]
+                     if c["destination"] == destination and (sched is None or c["eti_schedule"] == sched))
+    return tuple(c for c in shifting["mix_cases"] if c["destination"] == destination)
+
+
+def _measured(base: World, view: str, u: float, params: dict) -> dict:
+    """Costs from one computed case (validation/cost_of_funds.py, income_shifting_mix): each level its own
+    tax mix, income moving between provinces. On the ten-province geography every province gets its own
+    true and acted-on cost; otherwise the Canada-weighted averages."""
+    dest, joint, own = MEASURED[view]
+    cases = _mix_cases(dest, view)
+    c = cases[min(int(u * len(cases)), len(cases) - 1)]
+    params = {k: v for k, v in params.items() if k != "overhead_log_ratio"}
+    fed = c["federal_excess"] if joint else params["national_overhead"]
+    params["national_overhead"] = fed
+    params["local_overhead"] = fed * c["social"]
+    params["local_decision_overhead"] = fed * (c["own"] if own else c["social"])
+    if base.geography == "provinces":
+        by = list(c["by_province"].values())  # same order as geography.PROVINCES
+        params["local_overhead_by_region"] = tuple(fed * t for t, _ in by)
+        params["decision_overhead_by_region"] = tuple(fed * (o if own else t) for t, o in by)
+    return params
+
+
 def build(base: World, domain: Domain, params: dict[str, float]) -> tuple[World, Domain]:
-    for view in [k.removeprefix("cost_case_") for k in params if k.startswith("cost_case_")]:
+    for view in MEASURED:
+        if f"cost_case_{view}" in params:
+            params = _measured(base, view, params[f"cost_case_{view}"], params)
+    for view in [k.removeprefix("cost_case_") for k in params if k.startswith("cost_case_") and k[10:] not in MEASURED]:
         # A uniform draw picks one computed case, so the two costs stay consistent (validation/range_sensitivity.py).
         if f"cost_case_{view}" in params:
             cases = _cost_cases(view)

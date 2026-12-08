@@ -491,6 +491,30 @@ earlier draft drew one province's cost for everyone and is kept as a stress test
 `*_province`); equalization, which refunds receiving provinces part of a lost
 base, is left out.
 
+### Measured costs on the real provinces
+
+`validation/cost_of_funds.py` (`income_shifting_mix`) adds each level's own
+tax mix to the accounting above: corporate income shifts too (42% or 65% of a
+provincial response moves), Ottawa raises a quarter of its dollar from
+corporate tax, provinces 15% to 25%. Moved income goes where people leaving each
+province went, 2015 to 2025 (`data/scripts/interprovincial_migration.py`, table
+17-10-0045-01; Quebec's leavers 63% to Ontario, BC's 46% to Alberta). For Canada
+as a whole a provincial dollar then costs 0.71 to 1.19 times a federal one
+(median 1.01), so the earlier "slightly dearer" reading came from counting
+personal tax only. Provinces differ: medians from 0.52 (Alberta) to 1.43
+(Newfoundland and Labrador).
+
+The model now takes one cost per region (`World.local_overhead_by_region`,
+`decision_overhead_by_region`), and `validation/measured_costs.py` runs the
+public-good areas on the ten real provinces with each province's true cost and
+the cost it acts on, Ottawa's from the same case (0.08 to 0.65 extra, median
+0.24). Schools keep equalization both ways (19%); the environment and health go
+to a national standard at 0.4 (72% each); transit to a national cap (22%). With
+Ottawa's cost at the main run's 0.2 to 1.9 the environment and health go to a
+national floor instead (32%, 9%), so those two verdicts turn on Ottawa's cost.
+The next steps are in `ACCURACY_PLAN.md`: elasticities by bracket over the CRA
+income distribution, equalization in the provinces' own cost.
+
 ### Accuracy checks
 
 - `validation/seed_stability.py`: re-scores 30 worlds per area with 12 fresh

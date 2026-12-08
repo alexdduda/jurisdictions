@@ -1,0 +1,130 @@
+{
+  "source": "Statistics Canada 17-10-0045-01",
+  "quarters": 40,
+  "from": "2015-07",
+  "to": "2025-04",
+  "leavers": {
+    "Newfoundland and Labrador": 70346,
+    "Prince Edward Island": 35388,
+    "Nova Scotia": 147103,
+    "New Brunswick": 111906,
+    "Quebec": 327304,
+    "Ontario": 882475,
+    "Manitoba": 194399,
+    "Saskatchewan": 223217,
+    "Alberta": 640186,
+    "British Columbia": 500563
+  },
+  "shares": {
+    "Newfoundland and Labrador": {
+      "Prince Edward Island": 0.0173,
+      "Nova Scotia": 0.1516,
+      "New Brunswick": 0.06,
+      "Quebec": 0.0373,
+      "Ontario": 0.3217,
+      "Manitoba": 0.0165,
+      "Saskatchewan": 0.0155,
+      "Alberta": 0.2934,
+      "British Columbia": 0.0867
+    },
+    "Prince Edward Island": {
+      "Newfoundland and Labrador": 0.0229,
+      "Nova Scotia": 0.161,
+      "New Brunswick": 0.1131,
+      "Quebec": 0.045,
+      "Ontario": 0.4027,
+      "Manitoba": 0.0091,
+      "Saskatchewan": 0.0098,
+      "Alberta": 0.1423,
+      "British Columbia": 0.0941
+    },
+    "Nova Scotia": {
+      "Newfoundland and Labrador": 0.0516,
+      "Prince Edward Island": 0.0364,
+      "New Brunswick": 0.1369,
+      "Quebec": 0.0586,
+      "Ontario": 0.3937,
+      "Manitoba": 0.0189,
+      "Saskatchewan": 0.016,
+      "Alberta": 0.1825,
+      "British Columbia": 0.1055
+    },
+    "New Brunswick": {
+      "Newfoundland and Labrador": 0.029,
+      "Prince Edward Island": 0.035,
+      "Nova Scotia": 0.1983,
+      "Quebec": 0.1625,
+      "Ontario": 0.3135,
+      "Manitoba": 0.0162,
+      "Saskatchewan": 0.0147,
+      "Alberta": 0.1569,
+      "British Columbia": 0.0738
+    },
+    "Quebec": {
+      "Newfoundland and Labrador": 0.007,
+      "Prince Edward Island": 0.0089,
+      "Nova Scotia": 0.0359,
+      "New Brunswick": 0.0561,
+      "Ontario": 0.6276,
+      "Manitoba": 0.0226,
+      "Saskatchewan": 0.0132,
+      "Alberta": 0.1046,
+      "British Columbia": 0.1241
+    },
+    "Ontario": {
+      "Newfoundland and Labrador": 0.0332,
+      "Prince Edward Island": 0.0233,
+      "Nova Scotia": 0.1098,
+      "New Brunswick": 0.071,
+      "Quebec": 0.1796,
+      "Manitoba": 0.0576,
+      "Saskatchewan": 0.0424,
+      "Alberta": 0.2521,
+      "British Columbia": 0.2311
+    },
+    "Manitoba": {
+      "Newfoundland and Labrador": 0.0071,
+      "Prince Edward Island": 0.0026,
+      "Nova Scotia": 0.022,
+      "New Brunswick": 0.0129,
+      "Quebec": 0.0389,
+      "Ontario": 0.3241,
+      "Saskatchewan": 0.0871,
+      "Alberta": 0.271,
+      "British Columbia": 0.2342
+    },
+    "Saskatchewan": {
+      "Newfoundland and Labrador": 0.0048,
+      "Prince Edward Island": 0.0026,
+      "Nova Scotia": 0.016,
+      "New Brunswick": 0.0096,
+      "Quebec": 0.0195,
+      "Ontario": 0.2277,
+      "Manitoba": 0.0699,
+      "Alberta": 0.4398,
+      "British Columbia": 0.2101
+    },
+    "Alberta": {
+      "Newfoundland and Labrador": 0.0271,
+      "Prince Edward Island": 0.0079,
+      "Nova Scotia": 0.0466,
+      "New Brunswick": 0.0296,
+      "Quebec": 0.0465,
+      "Ontario": 0.275,
+      "Manitoba": 0.0421,
+      "Saskatchewan": 0.0994,
+      "British Columbia": 0.4259
+    },
+    "British Columbia": {
+      "Newfoundland and Labrador": 0.0101,
+      "Prince Edward Island": 0.0065,
+      "Nova Scotia": 0.0426,
+      "New Brunswick": 0.0202,
+      "Quebec": 0.0571,
+      "Ontario": 0.2994,
+      "Manitoba": 0.046,
+      "Saskatchewan": 0.0539,
+      "Alberta": 0.4643
+    }
+  }
+}

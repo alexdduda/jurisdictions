@@ -1,0 +1,24 @@
+provinces:measured schools equalized both ways 100% 0.188
+provinces:measured environment central 0.4 0.725
+provinces:measured transit ceiling 0.6 0.22
+provinces:measured health central 0.4 0.72
+regions:measured schools central 0.4 0.464
+regions:measured environment central 0.4 0.663
+regions:measured transit ceiling 0.7 0.141
+regions:measured health central 0.4 0.803
+provinces:measured_federal_range schools equalized both ways 100% 0.198
+provinces:measured_federal_range environment floor 0.2 0.32
+provinces:measured_federal_range transit ceiling 0.5 0.182
+provinces:measured_federal_range health floor 0.2 0.094
+provinces:measured_true_only schools equalized both ways 100% 0.224
+provinces:measured_true_only environment central 0.4 0.743
+provinces:measured_true_only transit floor 0.2 0.12
+provinces:measured_true_only health central 0.4 0.718
+provinces:measured_alberta schools central 0.4 0.463
+provinces:measured_alberta environment central 0.4 0.849
+provinces:measured_alberta transit ceiling 0.6 0.292
+provinces:measured_alberta health central 0.4 0.877
+provinces:measured_average schools equalized both ways 100% 0.198
+provinces:measured_average environment central 0.4 0.709
+provinces:measured_average transit ceiling 0.6 0.213
+provinces:measured_average health central 0.4 0.694

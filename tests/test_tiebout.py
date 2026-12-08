@@ -412,6 +412,79 @@ class TestDecisionCost(unittest.TestCase):
         self.assertAlmostEqual(w.local_overhead, 0.5 * cases[0][0])
         self.assertAlmostEqual(w.decision_overhead, 0.5 * cases[0][1])
 
+    def test_regional_costs_equal_to_the_uniform_one_change_nothing(self):
+        from dataclasses import replace
+        from tiebout.config import DEFAULT_WORLD
+        from tiebout.model import simulate
+        w = replace(DEFAULT_WORLD, domains=(DEFAULT_WORLD.domain("schools"),), geography="provinces",
+                    local_overhead=0.3, local_decision_overhead=0.2)
+        same = replace(w, local_overhead_by_region=(0.3,) * 10, decision_overhead_by_region=(0.2,) * 10)
+        self.assertEqual(simulate(w, {}, 1).welfare, simulate(same, {}, 1).welfare)
+
+    def test_a_dearer_province_provides_less(self):
+        from dataclasses import replace
+        from tiebout.config import DEFAULT_WORLD
+        from tiebout.model import simulate
+        w = replace(DEFAULT_WORLD, domains=(DEFAULT_WORLD.domain("schools"),), geography="provinces", local_overhead=0.3)
+        dear = replace(w, decision_overhead_by_region=(0.3,) * 8 + (3.0, 0.3))  # Alberta, ninth
+        self.assertLess(simulate(dear, {}, 1).policy_mean["schools"], simulate(w, {}, 1).policy_mean["schools"])
+
+    def test_measured_costs_follow_the_province_order(self):
+        import json
+        from pathlib import Path
+        from tiebout.geography import PROVINCES
+        import tiebout.canada as ca
+        self.assertEqual(len(PROVINCES), len(ca.PROVINCES))
+        case = json.loads((Path(__file__).resolve().parent.parent / "validation" / "cost_of_funds.json").read_text())["income_shifting"]["mix_cases"][0]
+        self.assertEqual(list(case["by_province"]), ca.PROVINCES)
+        self.assertEqual(ca.PROVINCES[8], "Alberta")
+        self.assertEqual(PROVINCES[8], "AB")
+
+
+class DistributionCost(unittest.TestCase):
+    """Cost of funds over the CRA income distribution (validation/cost_of_funds.py)."""
+
+    def setUp(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "validation"))
+        import cost_of_funds
+        self.c = cost_of_funds
+
+    def test_eti_follows_federal_brackets(self):
+        s = self.c.ETI_SCHEDULES["PBO"]
+        self.assertEqual(self.c.eti(s, 100_000), 0.1)
+        self.assertEqual(self.c.eti(s, 200_000), 0.2)
+        self.assertEqual(self.c.eti(s, 500_000), 0.38)
+
+    def test_one_class_reproduces_the_flat_formula(self):
+        # One province, one class, tax equal to the marginal rate times income: the excess
+        # cost is the textbook e*t/(1-t)/(1 - e*t/(1-t)), i.e. mcf(e, t) - 1.
+        e, fr = 0.25, 0.3
+        y = 1.0
+        mech, lost = fr * y, e * y * fr / (1 - fr) * fr
+        self.assertAlmostEqual(lost / (mech - lost), self.c.mcf(e, fr) - 1, places=12)
+
+    def test_equalization_returns_nothing_to_non_receivers(self):
+        eq = self.c.equalization_offset(self.c.income_classes())
+        for p in ("Saskatchewan", "Alberta", "British Columbia"):
+            self.assertEqual(eq["keep"][p], 0.0)
+        for p in self.c.EQUALIZATION:
+            self.assertTrue(0 < eq["keep"][p] < 1)
+        self.assertTrue(0.05 < eq["personal_rate"] < 0.12)
+
+    def test_cases_cover_every_province_and_schedule(self):
+        import json
+        from pathlib import Path
+        cases = json.loads((Path(__file__).resolve().parent.parent / "validation" / "cost_of_funds.json").read_text())["income_shifting"].get("distribution_cases")
+        if cases is None:
+            self.skipTest("cost_of_funds.json not rebuilt yet")
+        import tiebout.canada as ca
+        self.assertEqual({c["eti_schedule"] for c in cases}, set(self.c.ETI_SCHEDULES))
+        for c in cases:
+            self.assertEqual(list(c["by_province"]), ca.PROVINCES)
+            self.assertGreater(c["federal_excess"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
