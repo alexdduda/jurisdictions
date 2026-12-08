@@ -457,6 +457,16 @@ class DistributionCost(unittest.TestCase):
         self.assertEqual(self.c.eti(s, 200_000), 0.2)
         self.assertEqual(self.c.eti(s, 500_000), 0.38)
 
+    def test_percentile_schedule_splits_classes(self):
+        s = self.c.ETI_SCHEDULES["Finance"]
+        self.assertEqual(self.c.eti(s, 50_000, (45_000, 50_000)), 0.1)
+        self.assertEqual(self.c.eti(s, 180_000, (150_000, 250_000)), 0.3)
+        mixed = self.c.eti(s, 120_000, (100_000, 150_000))  # straddles the top-10% and top-5% thresholds
+        self.assertTrue(0.1 < mixed < 0.3)
+        self.assertAlmostEqual(self.c.eti(s, 500_000, (250_000, float("inf")), 1.0), 0.67)
+        self.assertEqual(self.c.band("250000 and over"), (250_000.0, float("inf")))
+        self.assertEqual(self.c.band("100000 - 149999"), (100_000.0, 150_000.0))
+
     def test_one_class_reproduces_the_flat_formula(self):
         # One province, one class, tax equal to the marginal rate times income: the excess
         # cost is the textbook e*t/(1-t)/(1 - e*t/(1-t)), i.e. mcf(e, t) - 1.
@@ -472,6 +482,10 @@ class DistributionCost(unittest.TestCase):
         for p in self.c.EQUALIZATION:
             self.assertTrue(0 < eq["keep"][p] < 1)
         self.assertTrue(0.05 < eq["personal_rate"] < 0.12)
+        self.assertTrue(0.8 < eq["lag"] < 1)
+        without = self.c.equalization_offset(self.c.income_classes(), ontario_receives=False)
+        self.assertEqual(without["keep"]["Ontario"], 0.0)
+        self.assertLess(without["keep"]["Quebec"], eq["keep"]["Quebec"])  # Quebec is then a larger share of receivers
 
     def test_cases_cover_every_province_and_schedule(self):
         import json

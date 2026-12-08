@@ -348,6 +348,7 @@ MEASURED = {  # view: (destination, Ottawa's cost from the case, provinces act o
     "dist_finance": ("migration", True, True),
     "dist_true_only": ("migration", True, False),
     "dist_federal_range": ("migration", False, True),
+    "dist_no_equalization": ("migration", True, "plain"),  # provinces ignore what equalization returns
 }
 DIST_SCHEDULE = {"dist_pbo": "PBO", "dist_finance": "Finance"}
 
@@ -377,8 +378,8 @@ def _measured(base: World, view: str, u: float, params: dict) -> dict:
     params["local_decision_overhead"] = fed * (c["own"] if own else c["social"])
     if base.geography == "provinces":
         by = list(c["by_province"].values())  # same order as geography.PROVINCES
-        params["local_overhead_by_region"] = tuple(fed * t for t, _ in by)
-        params["decision_overhead_by_region"] = tuple(fed * (o if own else t) for t, o in by)
+        params["local_overhead_by_region"] = tuple(fed * v[0] for v in by)
+        params["decision_overhead_by_region"] = tuple(fed * (v[2] if own == "plain" else v[1] if own else v[0]) for v in by)
     return params
 
 

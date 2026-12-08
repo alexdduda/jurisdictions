@@ -312,22 +312,46 @@ def income_shifting_mix(w) -> list:
 
 
 ETI_SCHEDULES = {
-    # Elasticity of taxable income by federal bracket: bottom three, fourth, top.
-    # PBO (Perrault, 2024, table ES-1): 0.1, 0.2, 0.38. "Finance top": the PBO's
-    # with the Department of Finance's (2010) 0.62 to 0.72 for the top 1%. "Finance":
-    # Finance's roughly 0.2 for all filers, 0.3 for the top 5%, 0.67 for the top 1%.
-    "PBO": (0.1, 0.2, 0.38),
-    "PBO, Finance top": (0.1, 0.2, 0.67),
-    "Finance": (0.2, 0.3, 0.67),
+    # PBO (Perrault, 2024, table ES-1), by federal bracket: 0.1 for the bottom
+    # three, 0.2 for the fourth, 0.38 for the top.
+    "PBO": ("brackets", (0.1, 0.2, 0.38)),
+    # Department of Finance (2010), as the PBO reports it, by percentile of total
+    # income: about 0.2 for the top 10%, 0.3 for the top 5%, 0.62 to 0.72 for the
+    # top 1%. Finance gives nothing below the top 10%; the PBO's 0.1 is used there.
+    "Finance": ("percentiles", (0.1, 0.2, 0.3, 0.67)),
 }
+# Total-income thresholds of the top 10%, 5% and 1%, 2022 (Statistics Canada 11-10-0055-01).
+TOP_THRESHOLDS = (111_900, 147_100, 283_200)
 QUEBEC_BASIC_CREDIT = 18_571 * 0.14  # 2025 basic personal amount at the lowest rate
 
 
-def eti(schedule, y):
-    """The schedule's elasticity for a filer with taxable income y, by federal bracket."""
-    if y <= FEDERAL[2][0]:
-        return schedule[0]
-    return schedule[1] if y <= FEDERAL[3][0] else schedule[2]
+def band(name: str) -> tuple:
+    """(low, high) total income of a CRA class name such as '100000 - 149999' or '250000 and over'."""
+    digits = [int(x) for x in name.replace("-", " ").split() if x.isdigit()]
+    if "under" in name:
+        return 0.0, float(digits[0])
+    if "over" in name:
+        return float(digits[0]), INF
+    return float(digits[0]), float(digits[1]) + 1
+
+
+def eti(schedule, y, span=None, top_share=0.0):
+    """The schedule's elasticity for a class with average taxable income y and total-income span.
+
+    By bracket: the bracket of y. By percentile: the class's filers split over the
+    percentile groups, uniformly inside a closed class; for the open top class,
+    top_share of its filers are in the top 1% and the rest in the top 5%.
+    """
+    kind, e = schedule
+    if kind == "brackets":
+        if y <= FEDERAL[2][0]:
+            return e[0]
+        return e[1] if y <= FEDERAL[3][0] else e[2]
+    lo, hi = span
+    if hi == INF:
+        return top_share * e[3] + (1 - top_share) * e[2]
+    cuts = (0.0, *TOP_THRESHOLDS, INF)
+    return sum(e[i] * max(0.0, min(hi, cuts[i + 1]) - max(lo, cuts[i])) for i in range(4)) / (hi - lo)
 
 
 def income_classes() -> dict:
@@ -337,15 +361,22 @@ def income_classes() -> dict:
     for p in ca.PROVINCES:
         c = d[p]
         rows = []
-        for n, y, f, pv in zip(c["returns"], c["taxable_income"], c["federal_tax"], c["provincial_tax"]):
+        for name, n, y, f, pv in zip(c["classes"], c["returns"], c["taxable_income"], c["federal_tax"], c["provincial_tax"]):
             if n <= 0 or y <= 0:
                 continue
             avg = y / n
             if p == "Quebec":  # collected by Revenu Quebec, about zero in the CRA table
                 pv = n * max(0.0, tax(PROVINCIAL[p], avg) - QUEBEC_BASIC_CREDIT)
-            rows.append((n, y, f, pv, avg))
+            rows.append((n, y, f, pv, avg, band(name)))
         out[p] = rows
     return out
+
+
+def top_share(classes) -> float:
+    """Share of the open top class (total income $250,000 and over) in the top 1% of filers, Canada."""
+    filers = sum(r[0] for p in classes for r in classes[p])
+    top_class = sum(r[0] for p in classes for r in classes[p] if r[5][1] == INF)
+    return min(1.0, 0.01 * filers / top_class)
 
 
 # Equalization, 2025-26, $ million (Finance Canada, major federal transfers, page dated 2025-12-11).
@@ -353,23 +384,40 @@ EQUALIZATION = {"Newfoundland and Labrador": 113, "Prince Edward Island": 666, "
                 "New Brunswick": 3_123, "Quebec": 13_567, "Ontario": 546, "Manitoba": 4_689}
 
 
-def equalization_offset(classes) -> dict:
+EQUALIZATION_DISCOUNT = 0.04  # real rate for valuing payments that arrive years later
+
+
+def equalization_offset(classes, ontario_receives: bool = True) -> dict:
     """Share of a dollar of lost tax base a receiving province gets back through equalization.
 
-    Equalization pays a receiving province the national average rate on its base
-    shortfall, so a dollar of base lost raises its entitlement by that rate. The
-    total is fixed to grow with GDP, and Finance trims the excess by an equal
-    amount per person across receivers, so the province keeps (1 - its share of
-    receivers' population) of the rise. National average rates: provincial
-    personal income tax over taxable income (CRA 2023), and the average provincial
-    corporate rate. Lags (a three-year average, two years late) are ignored.
+    A receiving province's entitlement is the national average rate times its
+    base shortfall, so a dollar of base lost raises it by that rate, for personal
+    income, business income and consumption alike. Three corrections:
+      - Lag: entitlements use fiscal capacity two, three and four years earlier,
+        weighted 50/25/25 (Finance Canada), so the refund of a permanent loss is
+        worth 0.5d^2 + 0.25d^3 + 0.25d^4 of it today, d = 1/1.04.
+      - Fixed total: the envelope grows with nominal GDP whatever the formula
+        gives, and the difference is spread across receivers by an equal amount
+        per person, so the province keeps (1 - its share of receivers' population).
+      - Ontario's 2025-26 payment ($546 million) is close to zero; cases are run
+        with and without Ontario receiving.
+    The fiscal capacity cap does not change the marginal refund (a capped
+    payment still moves one for one with measured capacity) and is not modelled.
+    National average rates: provincial personal income tax over taxable income
+    (CRA 2023), the population-weighted provincial corporate rate and provincial
+    sales tax (provincial part of HST; Alberta none).
     """
     pop = {p: ca.population()[(p, "2024")] for p in ca.PROVINCES}
-    receivers = sum(pop[p] for p in EQUALIZATION)
+    receiving = [p for p in EQUALIZATION if ontario_receives or p != "Ontario"]
+    receivers = sum(pop[p] for p in receiving)
+    d = 1 / (1 + EQUALIZATION_DISCOUNT)
+    lag = 0.5 * d ** 2 + 0.25 * d ** 3 + 0.25 * d ** 4
     personal = sum(r[3] for p in ca.PROVINCES for r in classes[p]) / sum(r[1] for p in ca.PROVINCES for r in classes[p])
-    corporate = sum(pop[p] * CORPORATE[p] for p in ca.PROVINCES) / sum(pop.values())
-    keep = {p: (1 - pop[p] / receivers) if p in EQUALIZATION else 0.0 for p in ca.PROVINCES}
-    return {"personal_rate": personal, "corporate_rate": corporate, "keep": keep}
+    total = sum(pop.values())
+    corporate = sum(pop[p] * CORPORATE[p] for p in ca.PROVINCES) / total
+    sales = sum(pop[p] * max(SALES[p] - 0.05, 0.0) for p in ca.PROVINCES) / total
+    keep = {p: lag * (1 - pop[p] / receivers) if p in receiving else 0.0 for p in ca.PROVINCES}
+    return {"personal_rate": personal, "corporate_rate": corporate, "sales_rate": sales, "lag": lag, "keep": keep}
 
 
 def income_shifting_distribution(w) -> list:
@@ -387,7 +435,8 @@ def income_shifting_distribution(w) -> list:
     base (equalization_offset). Corporate tax as in income_shifting_mix.
     """
     classes = income_classes()
-    eq = equalization_offset(classes)
+    eqs = {True: equalization_offset(classes, True), False: equalization_offset(classes, False)}
+    ts = top_share(classes)
     moved_to = json.loads((ROOT / "data" / "migration_destinations.json").read_text())["shares"]
     fs = FEDERAL_REVENUE["corporate"] / sum(FEDERAL_REVENUE.values())
     tc = {p: FEDERAL_CORPORATE + CORPORATE[p] for p in ca.PROVINCES}
@@ -409,10 +458,10 @@ def income_shifting_distribution(w) -> list:
             # Ottawa: all federal rates up in proportion.
             mech = lost = 0.0
             for p in ca.PROVINCES:
-                for n, y, f, pv, avg in classes[p]:
+                for n, y, f, pv, avg, span in classes[p]:
                     fr, pr = rates(p, avg)
                     mech += f
-                    lost += eti(sched, avg) * y * fr / (1 - fr - pr) * wedge(p, avg, c)
+                    lost += eti(sched, avg, span, ts) * y * fr / (1 - fr - pr) * wedge(p, avg, c)
             fp = lost / (mech - lost)
             for ec in CORPORATE_ELASTICITY:
                 fc = federal_mcf(ec, tc, w) - 1
@@ -421,29 +470,36 @@ def income_shifting_distribution(w) -> list:
                     for sc in CORPORATE_MOVED_SHARE:
                         ecs = ec * sc / (1 - sc)
                         for k in PROVINCIAL_CORPORATE_SHARE:
-                            for dest in ("migration", "average", "Alberta"):
+                            for dest, ontario in [(d, o) for d in ("migration", "average", "Alberta") for o in (True, False)]:
+                                eq = eqs[ontario]
                                 by = {}
                                 for p in ca.PROVINCES:
-                                    mech = true_lost = own_lost = 0.0
+                                    mech = true_lost = own_lost = own_plain = 0.0
                                     prov_sales = c * max(SALES[p] - 0.05, 0.0) / (1 + c * SALES[p])
-                                    for n, y, f, pv, avg in classes[p]:
+                                    for n, y, f, pv, avg, span in classes[p]:
                                         fr, pr = rates(p, avg)
                                         t = wedge(p, avg, c)
-                                        er = eti(sched, avg)
+                                        er = eti(sched, avg, span, ts)
                                         es = max(0.0, min(er * s / (1 - s), MAX_ELASTICITY - er))
                                         other = toward(dest, p, lambda q: wedge(q, avg, c))
                                         response = y * pr / (1 - fr - pr)  # income lost per unit elasticity
                                         mech += pv
                                         true_lost += response * (er * t + es * (t - other))
-                                        own_lost += response * (er + es) * (pr + prov_sales - eq["keep"][p] * eq["personal_rate"])
+                                        refund = eq["keep"][p] * (eq["personal_rate"] + eq["sales_rate"] * c / (1 + c * SALES[p]))
+                                        own_lost += response * (er + es) * (pr + prov_sales - refund)
+                                        own_plain += response * (er + es) * (pr + prov_sales)
                                     true = ((1 - k) * excess(true_lost / mech)
                                             + k * excess((ec * tc[p] + ecs * (tc[p] - toward(dest, p, tc.get))) / (1 - tc[p])))
                                     own = ((1 - k) * excess(own_lost / mech)
                                            + k * excess((ec + ecs) * (CORPORATE[p] - eq["keep"][p] * eq["corporate_rate"]) / (1 - tc[p])))
-                                    by[p] = [round(min(max(true, 0.0) / fed, MAX_RATIO), 4), round(min(own / fed, MAX_RATIO), 4)]
+                                    plain = ((1 - k) * excess(own_plain / mech)
+                                             + k * excess((ec + ecs) * CORPORATE[p] / (1 - tc[p])))
+                                    # [true, acted on, acted on without equalization]
+                                    by[p] = [round(min(max(true, 0.0) / fed, MAX_RATIO), 4), round(min(own / fed, MAX_RATIO), 4),
+                                             round(min(plain / fed, MAX_RATIO), 4)]
                                 out.append({"eti_schedule": name, "moved_share": s, "sales_coverage": c,
                                             "corporate_elasticity": ec, "corporate_moved_share": sc,
-                                            "provincial_corporate_share": k, "destination": dest,
+                                            "provincial_corporate_share": k, "destination": dest, "ontario_receives": ontario,
                                             "federal_personal_excess": round(fp, 4), "federal_excess": round(fed, 4),
                                             "social": round(sum(w[p] * by[p][0] for p in by), 4),
                                             "own": round(sum(w[p] * by[p][1] for p in by), 4), "by_province": by})

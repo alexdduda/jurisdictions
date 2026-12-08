@@ -19,6 +19,8 @@ Runs, in order:
                                     (PBO's schedule or Finance's; income_shifting_distribution)
   provinces:dist_pbo, dist_finance  one schedule each
   provinces:dist_federal_range      the same with Ottawa's cost as in the main run
+  provinces:dist_true_only          provinces act on the true cost
+  provinces:dist_no_equalization    provinces act on their own revenue, ignoring equalization
 
     python3 validation/measured_costs.py      # writes validation/measured_costs.json; resumes
 """
@@ -40,7 +42,8 @@ OUT = ROOT / "validation" / "measured_costs.json"
 AREAS = ("schools", "environment", "transit", "health")
 RUNS = [("provinces", "measured"), ("regions", "measured"), ("provinces", "measured_federal_range"),
         ("provinces", "measured_true_only"), ("provinces", "measured_alberta"), ("provinces", "measured_average"),
-        ("provinces", "dist"), ("provinces", "dist_pbo"), ("provinces", "dist_finance"), ("provinces", "dist_federal_range")]
+        ("provinces", "dist"), ("provinces", "dist_pbo"), ("provinces", "dist_finance"), ("provinces", "dist_federal_range"),
+        ("provinces", "dist_true_only"), ("provinces", "dist_no_equalization")]
 
 
 def keep(r: dict) -> dict:
