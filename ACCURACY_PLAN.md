@@ -17,7 +17,7 @@ Status: [x] done, [ ] to do, [~] tried, range kept.
   test); measured order follows `geography.PROVINCES`.
 - Page: finding 6, short answer, § 8 table; correct the "slightly dearer" claim.
 
-## 1. Ottawa's cost of raising a dollar, and the elasticity of taxable income [computed; runs pending]
+## 1. Ottawa's cost of raising a dollar, and the elasticity of taxable income [x] 0.28 to 0.64 (median 0.45); schools and health a foundation grant under either schedule
 
 - Now: ETI 0.1 to 0.4 for everyone; Ottawa's extra cost either computed from
   that (0.08 to 0.65) or the published 0.2 to 1.9. The environment and health
@@ -30,7 +30,7 @@ Status: [x] done, [ ] to do, [~] tried, range kept.
 - Test: a single bracket reproduces the current formula; a flat 0.1 everywhere
   reproduces the low end; result compared with Dahlby and Ferede's 2.86.
 
-## 2. Equalization in the provinces' own cost [modelled: lag, fixed GDP envelope, sales base, Ontario both ways; runs pending]
+## 2. Equalization in the provinces' own cost [x] modelled (lag, fixed GDP envelope, sales base, Ontario both ways); it decides the environment (with it: equalization both ways or a matching grant; without: national standard); cap still to check (10.1)
 
 - Now: provinces count income they lose as lost; receiving provinces get part
   of it back through equalization (Smart's tax-back effect).

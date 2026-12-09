@@ -80,7 +80,7 @@ def main() -> dict:
             "number": "Provincial cost of raising a dollar relative to federal (excess burden ratio)",
             "flips": f"national standard for the environment from {env_nat}; for schools from {sch_nat}; provinces below that",
             "threshold": {"environment": env_nat, "schools": sch_nat},
-            "current": f"{canada_lo} to {canada_hi} for Canada as a whole; {ratio_lo} to {ratio_hi} province by province (2025 income tax, one method, no income moving between provinces); with each level's own tax mix and income moving where leavers went, 0.71 to 1.19 (median 1.01) for Canada and about 0.5 (Alberta) to 1.4 (Newfoundland and Labrador) by province (validation/measured_costs.py)",
+            "current": f"{canada_lo} to {canada_hi} for Canada as a whole; {ratio_lo} to {ratio_hi} province by province (2025 income tax, one method, no income moving between provinces); with each level's own tax mix and income moving where leavers went, 0.71 to 1.19 (median 1.01) for Canada and about 0.5 (Alberta) to 1.4 (Newfoundland and Labrador) by province; over the real income distribution with elasticities rising with income, 0.95 to 1.26 (median 1.10) for Canada and about 0.64 (Alberta) to 1.46 (British Columbia) by province (validation/measured_costs.py)",
             "status": (f"schools: below the threshold everywhere, so provinces with equalization; "
                        f"environment: at the threshold for Canada as a whole, so a near-tie: a national standard wins most sampled worlds, "
                        f"but a 20% matching grant loses least across them. Counting income that moves between provinces, schools moves to a foundation grant, "
@@ -103,7 +103,7 @@ def main() -> dict:
             "number": "Provincial cost of raising a dollar relative to federal (excess burden ratio), with no scale saving",
             "flips": f"national provision from a ratio of {health_nat}; matching grants or a floor below",
             "threshold": health_nat,
-            "current": f"{canada_lo} to {canada_hi} for Canada as a whole; 0.71 to 1.19 with each level's own tax mix and income moving between provinces",
+            "current": f"{canada_lo} to {canada_hi} for Canada as a whole; 0.71 to 1.19 with each level's own tax mix and income moving between provinces; 0.95 to 1.26 over the real income distribution",
             "status": "well below the threshold, so provinces with a small matching grant; the threshold falls as scale savings rise (national from a ratio of 1 with a 5% saving), which is why health has no clear winner",
             "watch": "The same tax-rate data as for schools; a Canadian estimate of administrative scale economies in health insurance.",
         },

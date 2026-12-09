@@ -512,8 +512,28 @@ the cost it acts on, Ottawa's from the same case (0.08 to 0.65 extra, median
 to a national standard at 0.4 (72% each); transit to a national cap (22%). With
 Ottawa's cost at the main run's 0.2 to 1.9 the environment and health go to a
 national floor instead (32%, 9%), so those two verdicts turn on Ottawa's cost.
-The next steps are in `ACCURACY_PLAN.md`: elasticities by bracket over the CRA
-income distribution, equalization in the provinces' own cost.
+
+### Income distribution and equalization (latest estimate)
+
+`income_shifting_distribution` costs personal tax class by class over the 2023
+CRA income classes (`data/scripts/cra_income_classes.py`), each at its 2025
+marginal rates, with elasticities rising with income: the PBO's 0.1/0.2/0.38
+by federal bracket, or Finance Canada's 0.1 rising to 0.67 for the top 1%
+(percentile thresholds from Statistics Canada 11-10-0055-01). Each province's
+own view subtracts the equalization refund: three-year lagged base (worth 0.90
+today at 4%), a total fixed to GDP and shared per person among receivers, the
+consumption base included, Ontario run both as a receiver and not. Ottawa's
+extra cost is then 0.28 to 0.64 (median 0.45); the provincial/federal ratio for
+Canada 0.95 to 1.26 (median 1.10), from about 0.64 (Alberta) to 1.46 (BC).
+
+On the ten provinces (`provinces:dist*` in `validation/measured_costs.json`):
+schools and health go to a foundation grant at 0.3 (57%, 80%) in every
+variant: either schedule, provinces counting equalization or not, provinces
+acting on the true cost, and Ottawa at 0.2 to 1.9. The environment turns on
+equalization: with it, equalization both ways (33%) or a 20% matching grant;
+if provinces ignore it, a national standard at 0.4 (71%). Transit is weak (a
+national cap or foundation grant, 23% to 48%). Remaining steps:
+`ACCURACY_PLAN.md` section 10.
 
 ### Accuracy checks
 
