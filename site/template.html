@@ -165,6 +165,19 @@ details .table-wrap { margin-top: 0.8rem; max-height: 22rem; overflow: auto; }
 .stat .v { font-family: var(--font-display); font-weight: 600; font-size: 2rem; font-variant-numeric: tabular-nums; }
 .stat .l { font-size: 0.9rem; color: var(--ink-3); max-width: 16rem; }
 
+/* plain-language guide */
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.1rem 1.2rem; display: grid; gap: 0.5rem; align-content: start; }
+.card h3 { font-size: 1.1rem; }
+.card .answer { font-family: var(--font-display); font-weight: 600; color: var(--accent); }
+.card p { font-size: 1rem; }
+.sure { font-family: var(--font-display); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.sure.high { color: var(--m-floor); } .sure.mid { color: var(--m-ceiling); } .sure.low { color: var(--m-central); }
+dl.gloss { display: grid; grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr); gap: 0.6rem 1.2rem; margin: 0; }
+dl.gloss dt { font-family: var(--font-display); font-weight: 600; }
+dl.gloss dd { margin: 0; }
+@media (max-width: 600px) { dl.gloss { grid-template-columns: minmax(0, 1fr); } dl.gloss dd { margin-bottom: 0.6rem; } }
+.divider { border-top: 3px double var(--rule); padding-top: 2rem; }
 ul.plain, ol.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
 ol.findings li::marker { color: var(--accent); font-family: var(--font-display); font-weight: 600; }
 
@@ -180,23 +193,98 @@ ol.findings li::marker { color: var(--accent); font-family: var(--font-display);
 </style>
 
 <main>
-  <header class="hero wide">
-    <div class="eyebrow">Fiscal federalism, simulated</div>
-    <div class="hero-grid">
+  <header class="hero col">
+    <div class="eyebrow">Canada's governments, simulated</div>
+    <div class="hero-grid" style="grid-template-columns:minmax(0,1fr);max-width:var(--col)">
       <div class="stack">
         <h1>Who should decide?</h1>
-        <p class="lede">Programming languages settled long ago which scope wins: the innermost one. Federations still argue about it. This project writes the argument down twice: as a programming language, and as a simulation that searches for the split of power that leaves people best off.</p>
+        <p class="lede">In Canada, some things are run by Ottawa and some by the provinces. Should schools, hospitals, pollution, buses and help for low-income families be decided nationally or province by province? This project builds a computer simulation of Canada and tests which arrangement leaves people best off.</p>
         <p id="hero-answer"></p>
       </div>
-      <figure>
-        <pre class="code" id="robust-code" aria-label="The robust arrangement as a scopelang program"></pre>
-        <figcaption>The arrangement that held up best across <span data-fill="draws"></span> simulated worlds per policy area, written in the project's own language.</figcaption>
-      </figure>
     </div>
   </header>
 
+  <section class="col stack" aria-labelledby="plain">
+    <div class="sec-head"><span class="sec-num">Start here</span><h2 id="plain">The plain-language guide</h2></div>
+    <p>You don't need any background in economics or politics to read this part. Everything after it is the full technical report, for people who want to check the work.</p>
+
+    <h3>The question</h3>
+    <p>Canada has two main levels of government: the federal government in Ottawa, and ten provinces (plus three territories). The Constitution gives some jobs to each, but in practice they share a lot: Ottawa sends the provinces money for health care, sets some national rules, and runs programs like the Canada Child Benefit. People argue all the time about who should be in charge of what. This project tries to answer that question carefully, one area at a time.</p>
+
+    <h3>Why it's a hard question</h3>
+    <p>There are good reasons to let each province decide, and good reasons to decide nationally. Which reasons win depends on the area.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Reasons to let provinces decide</th><th>Reasons to decide nationally</th></tr></thead>
+      <tbody>
+        <tr><td><strong>People want different things.</strong> If Albertans and Quebecers want different schools, one national rule pleases neither.</td><td><strong>Problems cross borders.</strong> Smoke from one province's factories drifts into the next. A province doesn't count the harm it does to its neighbours, so it does too little.</td></tr>
+        <tr><td><strong>People can move.</strong> If you don't like your province's choices, you can move to one you like better.</td><td><strong>Doing it once can be cheaper.</strong> One national system can sometimes cost less than ten separate ones.</td></tr>
+        <tr><td><strong>Money sent through Ottawa has costs.</strong> Raising tax money always does some damage to the economy, and how much depends on who raises it.</td><td><strong>People and money can leave.</strong> If one province taxes the rich heavily to help the poor, some high earners move away, so provinces hold back.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The options</h3>
+    <p>"Ottawa or the provinces" is too simple. There are many ways to share the job. These are the ones the project tests, with everyday comparisons:</p>
+    <dl class="gloss">
+      <dt>Provinces decide</dt><dd>Each province chooses on its own and pays for it. Like each household deciding its own grocery budget.</dd>
+      <dt>National standard</dt><dd>Ottawa sets one level for everyone. Like a school uniform: everyone wears the same thing.</dd>
+      <dt>National floor</dt><dd>Ottawa sets a minimum and provinces can go higher. Like a minimum wage: employers can pay more, never less. Canada's cannabis age works this way: 18 nationally, but Quebec chose 21.</dd>
+      <dt>National cap</dt><dd>Ottawa sets a maximum and provinces can go lower. Like a speed limit.</dd>
+      <dt>Matching grant</dt><dd>Provinces choose, and Ottawa pays a fixed share of whatever they spend. Like an employer that matches part of what you save for retirement. It nudges provinces to do more.</dd>
+      <dt>Equalization</dt><dd>Provinces choose, and Ottawa gives extra money to poorer provinces so they can afford similar services. Canada has done this since 1957.</dd>
+      <dt>Equalization both ways</dt><dd>The same, but richer provinces also pay in, not only Ottawa. Germany works roughly like this; Canada's Constitution doesn't allow it today.</dd>
+      <dt>Foundation grant</dt><dd>Ottawa pays for a basic level of the service in every province. Each province can add more on top, with its own money. Like a parent paying for a basic phone plan, with the teenager paying for any upgrade.</dd>
+      <dt>Carbon price</dt><dd>Instead of rules on who cuts pollution, everyone who emits pays a charge per tonne, so the cheapest cuts happen first.</dd>
+      <dt>Legislature of regions</dt><dd>A national assembly of delegates from each region votes on the level. Tested because it sounds fair; it does badly, because each delegate pushes for spending in their own region that everyone else pays for.</dd>
+    </dl>
+
+    <h3>How the project works it out</h3>
+    <p>It builds a simplified Canada on a computer: provinces, people with different incomes and wants, governments that do what their voters want, and people who move if another province suits them better. Wherever real Canadian data exist (Statistics Canada, tax records, election surveys), the simulation uses them.</p>
+    <p>Some things nobody has ever measured, such as how much of one province's clean air benefits its neighbours. So instead of guessing one number, the simulation is run hundreds of times with different plausible values, like a weather forecast that runs many versions of tomorrow. The recommended option is the one that does reasonably well in all those versions, not the one that is best only if every guess is right. A real government also has to choose without knowing the true numbers, so this is the fairer test.</p>
+
+    <h3>The answers, area by area</h3>
+    <p>"How sure" says how stable the answer is when the guesses change. These are the latest estimates, using each province's real tax system and incomes.</p>
+    <div class="cards">
+      <div class="card"><h3>Help for low-income families</h3><div class="answer">Decide nationally</div><div class="sure high">How sure: very</div><p>If one province helps the poor much more than others, some higher earners leave and some people who need help arrive, so provinces on their own do too little. Run nationally, nobody can escape it. This holds in 98% of the simulated versions, and it's mostly how Canada already does it.</p></div>
+      <div class="card"><h3>Health care</h3><div class="answer">Ottawa pays for a basic level; provinces can add more</div><div class="sure mid">How sure: fairly</div><p>This came out best in every version of the costs tested. The reason: raising money costs some provinces much more than others, so having Ottawa pay for the basics is cheaper overall, while provinces that want more can still have it. It resembles Canada's Health Transfer, which already pays every province per person, except that Ottawa would fund a defined basic level of care.</p></div>
+      <div class="card"><h3>Schools</h3><div class="answer">Ottawa pays for a basic level; provinces can add more</div><div class="sure mid">How sure: fairly</div><p>Same answer and same reason as health. Canadians disagree about schools much more with their neighbours than province against province, so one province's choices fit its people only a little better than a national choice would. This would be a big change: today schools are almost entirely provincial.</p></div>
+      <div class="card"><h3>Climate</h3><div class="answer">A carbon price, ideally a national minimum</div><div class="sure high">How sure: very, on paper</div><p>A carbon price gets almost all of the possible benefit; rules telling each province how much to cut get less than half. But households see the charge clearly and hardly notice the rebate, which is why Canada's consumer carbon charge was dropped in 2025. The best option that voters seem to accept is the one Canada now has: pricing for big industry, plus regulations.</p></div>
+      <div class="card"><h3>Other pollution and the environment</h3><div class="answer">Depends on one open question</div><div class="sure low">How sure: not very</div><p>For the provinces that receive equalization, part of what they lose when they raise taxes comes back through it. If provinces take that into account, they tend to overspend, and the best fix is a matching or equalization-style grant. If they ignore it, one national standard works best. Which is true isn't known.</p></div>
+      <div class="card"><h3>Public transit</h3><div class="answer">No clear winner</div><div class="sure low">How sure: not at all</div><p>Nothing tested clearly beats leaving it to provinces and cities. Big transit systems don't cost less per rider than small ones, so a national system wouldn't save money.</p></div>
+    </div>
+
+    <h3>How much to trust this</h3>
+    <ul class="plain">
+      <li><strong>It's a simplified model, not a forecast.</strong> It leaves out a lot: history, language, how efficient each government is, and much of politics.</li>
+      <li><strong>Some answers depend on numbers nobody has measured.</strong> The report marks which ones, and says what would change the answer.</li>
+      <li><strong>It passes some tests and fails others.</strong> Using only data from 1996, 2006 or 2016, it gives nearly the same answers it gives today. But run on the United States and Australia, it matches how those countries actually split power only for one or two of six areas.</li>
+      <li><strong>The answers have changed as the model improved.</strong> Earlier versions recommended national standards for health and the environment. Each change is explained in the report, and every fact used is listed with its source.</li>
+    </ul>
+
+    <h3>Words you'll see in the report</h3>
+    <dl class="gloss">
+      <dt>Ottawa</dt><dd>Short for the federal government.</dd>
+      <dt>Sampled worlds</dt><dd>The different versions of Canada the simulation is run on, each with a different plausible value for the things nobody has measured.</dd>
+      <dt>Share of the gain</dt><dd>How much of the best possible improvement an option gets. If letting provinces decide counts as 0% and a perfect government that knew everything counts as 100%, an option that "keeps 57% of the gain" gets a bit more than halfway.</dd>
+      <dt>Spillover</dt><dd>Benefits or harms that cross into another province, like polluted air or a river.</dd>
+      <dt>Cost of raising a dollar</dt><dd>Taxes make people work, invest or report a little less, so raising $1 of tax costs the economy more than $1. "0.45 extra per dollar" means each dollar raised costs about $1.45 in total.</dd>
+      <dt>Elasticity</dt><dd>How strongly people react to a tax change, for example by earning or reporting less income. Higher numbers mean a bigger reaction.</dd>
+      <dt>PBO</dt><dd>The Parliamentary Budget Officer, Parliament's independent budget watchdog.</dd>
+      <dt>Median</dt><dd>The middle value: half the results are above it, half below.</dd>
+      <dt>Regret</dt><dd>How much worse an option does than the best option would have done, had we known the true numbers. The recommended option has the lowest average regret.</dd>
+    </dl>
+  </section>
+
+  <section class="col stack divider" aria-labelledby="report">
+    <div class="sec-head"><span class="sec-num">Full report</span><h2 id="report">The technical report</h2></div>
+    <p>Everything below is for readers who want the details: the evidence, the methods, the checks and the sources. Sections marked § follow the original analysis; later sections add newer evidence. Where an earlier result has been replaced, the text says so.</p>
+    <figure>
+        <pre class="code" id="robust-code" aria-label="The robust arrangement as a scopelang program"></pre>
+        <figcaption>For programmers: the arrangement from the main run, written in a small programming language this project made for rules like these. You can skip it.</figcaption>
+      </figure>
+  </section>
+
   <section class="col stack" aria-labelledby="findings">
-    <div class="sec-head"><span class="sec-num">Findings</span><h2 id="findings">What the model and the data say</h2></div>
+    <div class="sec-head"><span class="sec-num">Findings</span><h2 id="findings">Detailed findings</h2></div>
     <ol class="plain findings">
       <li><strong>Canadians disagree with each other far more than provinces do.</strong> Between-province disagreement is 8% of within-province disagreement on education, about 20% on the environment and redistribution, and 24% on the carbon tax. The classic case for provincial control, that provinces want different things, is weaker in Canada than usually assumed.</li>
       <li><strong>Where provinces do differ, costs explain it.</strong> Provinces that emit more per person support the carbon tax less (correlation -0.82 across the ten provinces, p = 0.003).</li>
@@ -718,9 +806,8 @@ document.querySelectorAll('[data-fill="draws"]').forEach((n) => (n.textContent =
 /* hero answer */
 (function heroAnswer() {
   const d = DATA.unc.domains;
-  const parts = Object.keys(d).map((k) => `${DOMAIN_NAME[k].toLowerCase()}: ${verdictText(d[k]).toLowerCase()}`);
-  document.getElementById("hero-answer").textContent =
-    `The short answer: split power by policy area, not by ideology. Across hundreds of worlds with different assumptions, the choices that hold up are ${parts.join("; ")}. The first four come from the main run. With each province's measured cost of raising money, over the real income distribution and counting equalization, schools and health go to a foundation grant (Ottawa pays for a basic level, provinces add more), whatever elasticities are used; the environment turns on how provinces count equalization, and transit has no clear winner (\u00a7 8).`;
+    document.getElementById("hero-answer").textContent =
+    "The short answer: there is no single winner. The best choice depends on what is being decided. Help for low-income families works best run nationally. For schools and health, the best estimate is that Ottawa should pay for a basic level everywhere and let each province add more if it wants. Pollution is best handled with a price on carbon, but voters have turned against that. For public transit, nothing clearly beats letting provinces and cities decide. The plain-language guide just below explains each of these.";
 })();
 
 /* legend */
